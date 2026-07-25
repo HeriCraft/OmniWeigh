@@ -52,12 +52,21 @@ namespace OmniWeigh.Desktop.ViewModels
 
         public ObservableCollection<OmniWeigh.Core.Models.WeighingHistory> SessionEntries { get; } = new();
 
-        public WeighingViewModel(IBalanceDriver balanceDriver, OmniWeigh.Core.Services.IClientService clientService, OmniWeigh.Core.Services.IProductService productService, OmniWeigh.Core.Services.IVehicleService vehicleService, ILogger<WeighingViewModel> logger)
+        private readonly OmniWeigh.Core.Services.ISettingsService _settingsService;
+
+        public WeighingViewModel(
+            IBalanceDriver balanceDriver, 
+            OmniWeigh.Core.Services.IClientService clientService, 
+            OmniWeigh.Core.Services.IProductService productService, 
+            OmniWeigh.Core.Services.IVehicleService vehicleService, 
+            OmniWeigh.Core.Services.ISettingsService settingsService,
+            ILogger<WeighingViewModel> logger)
         {
             _balanceDriver = balanceDriver ?? throw new ArgumentNullException(nameof(balanceDriver));
             _clientService = clientService ?? throw new ArgumentNullException(nameof(clientService));
             _productService = productService ?? throw new ArgumentNullException(nameof(productService));
             _vehicleService = vehicleService ?? throw new ArgumentNullException(nameof(vehicleService));
+            _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
             BalanceModel = $"{_balanceDriver.BrandName} {_balanceDriver.ModelName}";
@@ -68,8 +77,8 @@ namespace OmniWeigh.Desktop.ViewModels
             // Commands
             RemiseAZeroCommand = new RelayCommand(_ =>
             {
-                if (_balanceDriver is OmniWeigh.Core.Drivers.MockBalanceDriver mock)
-                    mock.SimulateNewWeight(0.0);
+                // In a real scenario, this would send a ZERO command to the serial port
+                // e.g., _balanceDriver.SendCommand("Z");
             });
 
             EnregistrerCommand = new RelayCommand(_ => SaveCurrentWeighingAsync());
@@ -81,6 +90,7 @@ namespace OmniWeigh.Desktop.ViewModels
             OpenNewVehicleCommand = new RelayCommand(_ => OpenNewVehicle());
             ClearClientSearchCommand = new RelayCommand(_ => ClientSearchQuery = string.Empty);
             StartNewSessionCommand = new RelayCommand(_ => CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new OmniWeigh.Desktop.Messages.NavigateToPriseDePoidsMessage()));
+            ReconnectCommand = new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(ReconnectScaleAsync);
 
             // Collections and views
             ClientsList = new ObservableCollection<ClientItem>();
@@ -107,11 +117,32 @@ namespace OmniWeigh.Desktop.ViewModels
         {
             try
             {
-                _balanceDriver.WeightReceived += OnWeightReceived;
-                _ = _balanceDriver.ConnectedAsync(ComPort, 9600);
+                _balanceDriver.WeightReadingReceived += OnWeightReadingReceived;
+                _balanceDriver.ConnectionError += OnConnectionError;
+                
+                var hardwareProfile = new OmniWeigh.Core.Models.HardwareProfile
+                {
+                    ComPort = await _settingsService.GetAppSettingAsync("ComPort", "COM1"),
+                    BaudRate = int.TryParse(await _settingsService.GetAppSettingAsync("BaudRate", "9600"), out int b) ? b : 9600,
+                    DataBits = int.TryParse(await _settingsService.GetAppSettingAsync("DataBits", "8"), out int d) ? d : 8,
+                    Parity = await _settingsService.GetAppSettingAsync("Parity", "None"),
+                    StopBits = await _settingsService.GetAppSettingAsync("StopBits", "One")
+                };
 
-                if (_balanceDriver is OmniWeigh.Core.Drivers.MockBalanceDriver mock)
-                    mock.SimulateNewWeight(2.00);
+                ComPort = hardwareProfile.ComPort;
+                ComPort = hardwareProfile.ComPort;
+                try 
+                {
+                    await _balanceDriver.ConnectedAsync(hardwareProfile);
+                    ScaleStatusMessage = $"Balance {BalanceModel} sur {ComPort} connectée";
+                    ScaleStatusColor = "#2ECC71";
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to connect to balance driver on {ComPort}. Continuing initialization.", ComPort);
+                    ScaleStatusMessage = "Erreur de connexion (Câble débranché ?)";
+                    ScaleStatusColor = "#E74C3C";
+                }
 
                 var clients = await _clientService.GetAllAsync().ConfigureAwait(false);
                 var products = await _productService.GetAllAsync().ConfigureAwait(false);
@@ -205,10 +236,13 @@ namespace OmniWeigh.Desktop.ViewModels
         public double Tare { get; set; } = 0.00;
         public double PoidsNet => PoidsBrut - Tare;
 
-        public string BalanceModel { get => _balanceModel; set { _balanceModel = value; OnPropertyChanged(); } }
-        public string ComPort { get => _comPort; set { _comPort = value; OnPropertyChanged(); } }
+        public string BalanceModel { get => _balanceModel; set { _balanceModel = value; OnPropertyChanged(); OnPropertyChanged(nameof(ScaleStatusMessage)); } }
+        public string ComPort { get => _comPort; set { _comPort = value; OnPropertyChanged(); OnPropertyChanged(nameof(ScaleStatusMessage)); } }
         public string OperationMode { get => _operationMode; set { _operationMode = value; OnPropertyChanged(); } }
         public int FrameCount { get => _frameCount; private set { _frameCount = value; OnPropertyChanged(); } }
+
+        public string ScaleStatusMessage { get; private set; } = "En attente de connexion...";
+        public string ScaleStatusColor { get; private set; } = "#F1C40F"; // Amber
 
         public string CurrentTime { get => _currentTime; private set { _currentTime = value; OnPropertyChanged(); } }
 
@@ -236,11 +270,8 @@ namespace OmniWeigh.Desktop.ViewModels
         public bool IsSessionActive { get => _isSessionActive; set { _isSessionActive = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSessionEntries)); } }
         public bool HasSessionEntries => SessionEntries.Count > 0;
 
-        public string VehiclePlate { get => _vehiclePlate; set { _vehiclePlate = value; OnPropertyChanged(); if (_balanceDriver is OmniWeigh.Core.Drivers.MockBalanceDriver mock) { double weight = value == "1234 TBA" ? 2.00 : 1450.50; mock.SimulateNewWeight(weight); } } }
+        public string VehiclePlate { get => _vehiclePlate; set { _vehiclePlate = value; OnPropertyChanged(); } }
 
-        public ObservableCollection<string> Clients { get; } = new() { "MADAGASCAR", "SIMEX-CI", "LOGISTIQUE S.A." };
-        public ObservableCollection<string> Produits { get; } = new() { "SAVON 200g", "HUILE BRUTE", "MATIÈRE PREMIÈRE" };
-        public ObservableCollection<string> Vehicules { get; } = new() { "1234 TBA", "5678 TAA", "9876 TEB" };
         public ObservableCollection<string> VehicleTypes { get; }
         
         public ObservableCollection<string> DocumentTypes { get; } = new() { "Bon de livraison", "Bon de sortie", "Bon de réception", "Bon de retour", "Facture" };
@@ -262,6 +293,7 @@ namespace OmniWeigh.Desktop.ViewModels
         public ICommand ClearClientSearchCommand { get; }
         public ICommand OpenNewVehicleCommand { get; }
         public ICommand StartNewSessionCommand { get; }
+        public ICommand ReconnectCommand { get; }
 
         private string _clientSearchQuery = string.Empty;
         public string ClientSearchQuery { get => _clientSearchQuery; set { _clientSearchQuery = value; OnPropertyChanged(); ClientsView?.Refresh(); } }
@@ -452,33 +484,81 @@ namespace OmniWeigh.Desktop.ViewModels
                 OnPropertyChanged(nameof(HasSessionEntries));
             }
         }
-
-        private void OnWeightReceived(object? sender, double weightValue)
+        private void OnWeightReadingReceived(object? sender, WeightReading e)
         {
+            if (e == null) return;
             try
             {
-                var dispatcher = System.Windows.Application.Current?.Dispatcher ?? System.Windows.Threading.Dispatcher.CurrentDispatcher;
-                if (dispatcher != null && !dispatcher.CheckAccess())
+                var dispatcher = System.Windows.Application.Current?.Dispatcher;
+                if (dispatcher != null)
                 {
-                    dispatcher.Invoke(() => UpdateWeightState(weightValue));
-                }
-                else
-                {
-                    UpdateWeightState(weightValue);
+                    dispatcher.BeginInvoke(new Action(() => 
+                    {
+                        CurrentWeight = e.Value;
+                        IsStable = e.IsStable;
+                        if (_balanceDriver.IsConnected && ScaleStatusColor != "#2ECC71")
+                        {
+                            ScaleStatusMessage = "En Ligne - Réception des données";
+                            ScaleStatusColor = "#2ECC71";
+                            OnPropertyChanged(nameof(ScaleStatusMessage));
+                            OnPropertyChanged(nameof(ScaleStatusColor));
+                        }
+                    }), System.Windows.Threading.DispatcherPriority.Background);
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "OnWeightReceived error");
+                _logger.LogError(ex, "Error handling weight reading");
             }
         }
 
-        private void UpdateWeightState(double weightValue)
+        private void OnConnectionError(object? sender, string errorMessage)
         {
-            IsStable = Math.Abs(weightValue - _lastWeight) < 0.01;
-            CurrentWeight = weightValue;
-            FrameCount++;
-            _lastWeight = weightValue;
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            dispatcher?.BeginInvoke(new Action(() => 
+            {
+                ScaleStatusMessage = $"Erreur: {errorMessage}";
+                ScaleStatusColor = "#E74C3C";
+                OnPropertyChanged(nameof(ScaleStatusMessage));
+                OnPropertyChanged(nameof(ScaleStatusColor));
+            }));
+        }
+
+        private async Task ReconnectScaleAsync()
+        {
+            ScaleStatusMessage = "Reconnexion en cours...";
+            ScaleStatusColor = "#F1C40F";
+            OnPropertyChanged(nameof(ScaleStatusMessage));
+            OnPropertyChanged(nameof(ScaleStatusColor));
+
+            try
+            {
+                await _balanceDriver.DisconnectAsync();
+                
+                var hardwareProfile = new OmniWeigh.Core.Models.HardwareProfile
+                {
+                    ComPort = await _settingsService.GetAppSettingAsync("ComPort", "COM1"),
+                    BaudRate = int.TryParse(await _settingsService.GetAppSettingAsync("BaudRate", "9600"), out int b) ? b : 9600,
+                    DataBits = int.TryParse(await _settingsService.GetAppSettingAsync("DataBits", "8"), out int d) ? d : 8,
+                    Parity = await _settingsService.GetAppSettingAsync("Parity", "None"),
+                    StopBits = await _settingsService.GetAppSettingAsync("StopBits", "One")
+                };
+
+                await _balanceDriver.ConnectedAsync(hardwareProfile);
+                ScaleStatusMessage = "Connecté !";
+                ScaleStatusColor = "#2ECC71";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Reconnection failed");
+                ScaleStatusMessage = "Échec de reconnexion. Vérifiez le câble.";
+                ScaleStatusColor = "#E74C3C";
+            }
+            finally
+            {
+                OnPropertyChanged(nameof(ScaleStatusMessage));
+                OnPropertyChanged(nameof(ScaleStatusColor));
+            }
         }
 
         private void OpenNewClient()
@@ -633,7 +713,8 @@ namespace OmniWeigh.Desktop.ViewModels
         {
             try
             {
-                _balanceDriver.WeightReceived -= OnWeightReceived;
+                _balanceDriver.WeightReadingReceived -= OnWeightReadingReceived;
+                _balanceDriver.ConnectionError -= OnConnectionError;
             }
             catch { }
         }

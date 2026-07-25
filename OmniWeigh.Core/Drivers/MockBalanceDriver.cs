@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using OmniWeigh.Core.Drivers;
@@ -32,65 +32,34 @@ namespace OmniWeigh.Core.Drivers
         {
             if (IsConnected) return Task.CompletedTask;
 
-            _cts = new CancellationTokenSource();
-            _loopTask = Task.Run(() => LoopAsync(_cts.Token));
             IsConnected = true;
             return Task.CompletedTask;
+        }
+
+        public Task ConnectedAsync(OmniWeigh.Core.Models.HardwareProfile profile)
+        {
+            return ConnectedAsync(profile.ComPort, profile.BaudRate);
         }
 
         public async Task DisconnectAsync()
         {
             if (!IsConnected) return;
-            try
-            {
-                _cts?.Cancel();
-                if (_loopTask != null) await _loopTask.ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) { }
-            finally
-            {
-                IsConnected = false;
-                _cts?.Dispose();
-                _cts = null;
-                _loopTask = null;
-            }
+            IsConnected = false;
+            await Task.CompletedTask;
         }
 
         public void SimulateNewWeight(double weight)
         {
             _targetWeight = weight;
+            var rounded = Math.Round(_targetWeight, 2);
+            WeightReceived?.Invoke(this, rounded);
+            WeightReadingReceived?.Invoke(this, new WeightReading(rounded, "kg", Math.Abs(_currentWeight - _targetWeight) < 0.01, rounded.ToString()));
         }
 
         private async Task LoopAsync(CancellationToken ct)
         {
-            try
-            {
-                using var timer = new PeriodicTimer(_period);
-                while (await timer.WaitForNextTickAsync(ct).ConfigureAwait(false))
-                {
-                    // simulate physical damping
-                    if (Math.Abs(_currentWeight - _targetWeight) > 0.05)
-                    {
-                        _currentWeight += (_targetWeight - _currentWeight) * 0.3;
-                        _currentWeight += (_random.NextDouble() - 0.5) * 0.1;
-                    }
-                    else
-                    {
-                        _currentWeight = _targetWeight;
-                    }
-
-                    if (_currentWeight < 0) _currentWeight = 0;
-
-                    var rounded = Math.Round(_currentWeight, 2);
-                    WeightReceived?.Invoke(this, rounded);
-                    WeightReadingReceived?.Invoke(this, new WeightReading(rounded, Math.Abs(_currentWeight - _targetWeight) < 0.01, rounded.ToString()));
-                }
-            }
-            catch (OperationCanceledException) { }
-            catch (Exception ex)
-            {
-                ConnectionError?.Invoke(this, ex.Message);
-            }
+            // Simulation loop disconnected based on user request.
+            await Task.CompletedTask;
         }
 
         public void Dispose()

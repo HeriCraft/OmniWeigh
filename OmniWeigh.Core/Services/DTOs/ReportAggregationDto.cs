@@ -5,6 +5,7 @@ namespace OmniWeigh.Core.Services.DTOs
     public class ReportAggregationDto
     {
         public string GroupName { get; set; } = string.Empty;
+        public string ClientName { get; set; } = string.Empty;
         public UnitType Unit { get; set; }
         public int TotalPesees { get; set; }
         public double PoidsBrutTotal { get; set; }

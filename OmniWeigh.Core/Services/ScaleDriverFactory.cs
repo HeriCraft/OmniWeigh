@@ -7,10 +7,12 @@ namespace OmniWeigh.Core.Services
     public class ScaleDriverFactory : IScaleDriverFactory
     {
         private readonly IConfigurationRegistry _registry;
+        private readonly IHardwareStateProvider _hardwareState;
 
-        public ScaleDriverFactory(IConfigurationRegistry registry)
+        public ScaleDriverFactory(IConfigurationRegistry registry, IHardwareStateProvider hardwareState)
         {
             _registry = registry;
+            _hardwareState = hardwareState;
         }
 
         public IBalanceDriver CreateCurrentDriver()
@@ -19,7 +21,8 @@ namespace OmniWeigh.Core.Services
             
             return profile.DriverType switch
             {
-                "GenericAscii" => new GenericAsciiBalanceDriver(),
+                "SerialPortDriver" => new GenericAsciiBalanceDriver(_hardwareState),
+                "MockBalanceDriver" => new MockBalanceDriver(),
                 "Mock" => new MockBalanceDriver(),
                 _ => new MockBalanceDriver() // Fallback
             };

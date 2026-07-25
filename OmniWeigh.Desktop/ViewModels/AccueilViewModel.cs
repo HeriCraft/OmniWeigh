@@ -51,13 +51,18 @@ namespace OmniWeigh.Desktop.ViewModels
             CurrentDate = DateTime.Now.ToString("dddd d MMMM yyyy").ToUpper();
         }
 
+        private double _lastLiveWeight = -1;
         private void OnWeightReadingReceived(object? sender, WeightReading e)
         {
             if (e == null) return;
-            Application.Current?.Dispatcher?.InvokeAsync(() =>
+            
+            if (Math.Abs(e.Value - _lastLiveWeight) < 0.01) return;
+            _lastLiveWeight = e.Value;
+
+            Application.Current?.Dispatcher?.BeginInvoke(new Action(() =>
             {
-                LiveWeight = e.Value.ToString("N0"); // Simple integer display for large weights or adjust precision as needed
-            });
+                LiveWeight = e.Value.ToString("N0");
+            }), DispatcherPriority.Background);
         }
 
         [ObservableProperty]

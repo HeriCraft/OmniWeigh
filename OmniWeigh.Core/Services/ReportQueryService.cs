@@ -45,10 +45,11 @@ namespace OmniWeigh.Core.Services
             if (filter.GroupBy == GroupByMode.ByClient)
             {
                 var groupedByClient = await query
-                    .GroupBy(h => new { GroupName = h.Session.Document.Client.Name, Unit = h.Unit })
+                    .GroupBy(h => new { GroupName = h.Session.Document.Client.Name, ClientName = h.Session.Document.Client.Name, Unit = h.Unit })
                     .Select(g => new ReportAggregationDto
                     {
                         GroupName = g.Key.GroupName,
+                        ClientName = g.Key.ClientName,
                         Unit = g.Key.Unit,
                         TotalPesees = g.Count(),
                         PoidsBrutTotal = g.Sum(x => x.GrossWeight),
@@ -63,10 +64,11 @@ namespace OmniWeigh.Core.Services
             else
             {
                 var groupedByProduct = await query
-                    .GroupBy(h => new { GroupName = h.Product.Name, Unit = h.Unit })
+                    .GroupBy(h => new { GroupName = h.Product.Name, ClientName = h.Session.Document.Client.Name, Unit = h.Unit })
                     .Select(g => new ReportAggregationDto
                     {
                         GroupName = g.Key.GroupName,
+                        ClientName = g.Key.ClientName,
                         Unit = g.Key.Unit,
                         TotalPesees = g.Count(),
                         PoidsBrutTotal = g.Sum(x => x.GrossWeight),
@@ -76,7 +78,7 @@ namespace OmniWeigh.Core.Services
                     })
                     .ToListAsync();
                     
-                return groupedByProduct.OrderBy(x => x.GroupName).ThenBy(x => x.Unit).ToList();
+                return groupedByProduct.OrderBy(x => x.GroupName).ThenBy(x => x.ClientName).ThenBy(x => x.Unit).ToList();
             }
         }
     }

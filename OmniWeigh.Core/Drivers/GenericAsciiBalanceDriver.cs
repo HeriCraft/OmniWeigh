@@ -1,88 +1,134 @@
-﻿using System;
+using System;
 using System.IO.Ports;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
+using OmniWeigh.Core.Services;
+using OmniWeigh.Core.Models;
 
 namespace OmniWeigh.Core.Drivers
 {
-    public class GenericAsciiBalanceDriver : IBalanceDriver
+    public sealed class GenericAsciiBalanceDriver : IBalanceDriver, IAsyncDisposable
     {
         private SerialPort? _serialPort;
-        private static readonly Regex _weightRegex = new(@"[-+]?[0-9]*\.?[0-9]+", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private CancellationTokenSource? _cts;
+        private Task? _readLoopTask;
+        private readonly IHardwareStateProvider _hardwareState;
+
+        // Matches formats like: ST,GS,+00125.00kg or US,NT,-  12.0 lb
+        // Group 1: ST|US|OL
+        // Group 2: GS|NT
+        // Group 3: Value (numeric)
+        // Group 4: Unit (kg|lb|g|t)
+        private static readonly Regex _frameRegex = new(
+            @"^(ST|US|OL)\s*,\s*(GS|NT)\s*,\s*([+-]?\s*\d*\.?\d+)\s*(kg|lb|g|t)", 
+            RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
         public string BrandName => "Generic / Ohaus";
-
         public string ModelName => "Standard ASCII Stream";
-
         public bool IsConnected => _serialPort?.IsOpen ?? false;
 
         public event EventHandler<double>? WeightReceived;
         public event EventHandler<WeightReading>? WeightReadingReceived;
         public event EventHandler<string>? ConnectionError;
 
+        public GenericAsciiBalanceDriver(IHardwareStateProvider hardwareState)
+        {
+            _hardwareState = hardwareState;
+        }
+
         public Task ConnectedAsync(string portName, int baudRate)
         {
-            if (_serialPort != null && _serialPort.IsOpen) return Task.CompletedTask;
+            return ConnectedAsync(new HardwareProfile 
+            { 
+                ComPort = portName, 
+                BaudRate = baudRate,
+                DataBits = 8,
+                Parity = "None",
+                StopBits = "One"
+            }, CancellationToken.None);
+        }
 
-            _serialPort = new SerialPort(portName, baudRate, Parity.None, 8, StopBits.One)
+        public Task ConnectedAsync(HardwareProfile profile)
+        {
+            return ConnectedAsync(profile, CancellationToken.None);
+        }
+
+        public async Task ConnectedAsync(HardwareProfile profile, CancellationToken cancellationToken = default)
+        {
+            if (_serialPort != null && _serialPort.IsOpen) return;
+
+            _cts = new CancellationTokenSource();
+            
+            _readLoopTask = Task.Run(() => ConnectionLoopAsync(profile, _cts.Token), CancellationToken.None);
+            
+            await Task.CompletedTask;
+        }
+
+        private async Task ConnectionLoopAsync(HardwareProfile profile, CancellationToken ct)
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                try
+                {
+                    OpenPort(profile);
+                    _hardwareState.UpdateScaleState(DeviceStatus.Online, profile.ComPort);
+                    
+                    await ReadLoopAsync(ct);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    if (!ct.IsCancellationRequested)
+                    {
+                        _hardwareState.UpdateScaleState(DeviceStatus.Offline, profile.ComPort);
+                        ConnectionError?.Invoke(this, $"Connexion perdue ({profile.ComPort}). Reconnexion en cours... Détails: {ex.Message}");
+                    }
+                    ClosePort();
+                }
+
+                if (!ct.IsCancellationRequested)
+                {
+                    // Wait before attempting to reconnect
+                    await Task.Delay(2000, ct).ConfigureAwait(false);
+                }
+            }
+
+            _hardwareState.UpdateScaleState(DeviceStatus.Offline, profile.ComPort);
+            ClosePort();
+        }
+
+        private void OpenPort(HardwareProfile profile)
+        {
+            if (_serialPort != null && _serialPort.IsOpen) return;
+
+            Parity parity = Enum.TryParse<Parity>(profile.Parity, true, out var p) ? p : Parity.None;
+            StopBits stopBits = Enum.TryParse<StopBits>(profile.StopBits, true, out var s) ? s : StopBits.One;
+
+            _serialPort = new SerialPort(profile.ComPort, profile.BaudRate, parity, profile.DataBits, stopBits)
             {
                 ReadTimeout = 1000,
                 WriteTimeout = 1000,
-                NewLine = "\r\n"
+                NewLine = "\r\n",
+                Encoding = Encoding.ASCII
             };
 
-            _serialPort.DataReceived += OnDataReceived;
-
-            try
-            {
-                _serialPort.Open();
-                return Task.CompletedTask;
-            }
-            catch (Exception ex)
-            {
-                ConnectionError?.Invoke(this, $"Impossible d'ouvrir le port {portName} : {ex.Message}");
-                throw new InvalidOperationException($"Impossible d'ouvrir le port {portName} : {ex.Message}");
-            }
+            _serialPort.Open();
         }
 
-        private void OnDataReceived(object? sender, SerialDataReceivedEventArgs e)
-        {
-            try
-            {
-                if (_serialPort == null || !_serialPort.IsOpen) return;
-
-                string rawData = _serialPort.ReadLine();
-                if (string.IsNullOrWhiteSpace(rawData)) return;
-
-                var match = _weightRegex.Match(rawData);
-                if (match.Success && double.TryParse(match.Value, out double result))
-                {
-                    var rounded = Math.Round(result, 2);
-                    WeightReceived?.Invoke(this, rounded);
-                    WeightReadingReceived?.Invoke(this, new WeightReading(rounded, true, rawData));
-                }
-            }
-            catch (Exception ex)
-            {
-                ConnectionError?.Invoke(this, $"Erreur lors de la lecture des données : {ex.Message}");
-            }
-        }
-
-        public Task DisconnectAsync()
-        {
-            Dispose();
-            return Task.CompletedTask;
-        }
-
-        public void Dispose()
+        private void ClosePort()
         {
             try
             {
                 if (_serialPort != null)
                 {
-                    _serialPort.DataReceived -= OnDataReceived;
                     if (_serialPort.IsOpen)
                     {
+                        _serialPort.BaseStream.Close();
                         _serialPort.Close();
                     }
                     _serialPort.Dispose();
@@ -91,8 +137,110 @@ namespace OmniWeigh.Core.Drivers
             }
             catch
             {
-                // swallow disposal exceptions to avoid throwing from finalizers
+                // Ignore errors during close
             }
+        }
+
+        private async Task ReadLoopAsync(CancellationToken ct)
+        {
+            if (_serialPort == null || !_serialPort.IsOpen) return;
+
+            using var stream = _serialPort.BaseStream;
+            byte[] buffer = new byte[1024];
+            StringBuilder frameBuilder = new StringBuilder();
+
+            while (!ct.IsCancellationRequested && _serialPort.IsOpen)
+            {
+                // ReadAsync will throw IOException if the port is physically disconnected (e.g., USB unplugged)
+                int bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length, ct).ConfigureAwait(false);
+                
+                if (bytesRead > 0)
+                {
+                    string data = Encoding.ASCII.GetString(buffer, 0, bytesRead);
+                    frameBuilder.Append(data);
+
+                    // Process complete frames delimited by NewLine
+                    int newLineIdx;
+                    while ((newLineIdx = frameBuilder.ToString().IndexOf(_serialPort.NewLine)) >= 0)
+                    {
+                        string frame = frameBuilder.ToString().Substring(0, newLineIdx).Trim();
+                        frameBuilder.Remove(0, newLineIdx + _serialPort.NewLine.Length);
+
+                        if (!string.IsNullOrWhiteSpace(frame))
+                        {
+                            ParseFrame(frame);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void ParseFrame(string frame)
+        {
+            var match = _frameRegex.Match(frame);
+            if (match.Success)
+            {
+                string stabilityFlag = match.Groups[1].Value.ToUpperInvariant();
+                string valueStr = match.Groups[3].Value.Replace(" ", "");
+                string unit = match.Groups[4].Value.ToLowerInvariant();
+
+                if (double.TryParse(valueStr, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
+                {
+                    bool isStable = stabilityFlag == "ST";
+                    var rounded = Math.Round(value, 2);
+
+                    WeightReceived?.Invoke(this, rounded);
+                    WeightReadingReceived?.Invoke(this, new WeightReading(rounded, unit, isStable, frame));
+                }
+            }
+            else
+            {
+                // Fallback for simple numeric frames just in case
+                if (double.TryParse(frame, out double simpleVal))
+                {
+                    var rounded = Math.Round(simpleVal, 2);
+                    WeightReceived?.Invoke(this, rounded);
+                    WeightReadingReceived?.Invoke(this, new WeightReading(rounded, "kg", true, frame));
+                }
+            }
+        }
+
+        public Task DisconnectAsync()
+        {
+            return DisconnectAsync(CancellationToken.None);
+        }
+
+        public async Task DisconnectAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                _cts?.Cancel();
+                if (_readLoopTask != null)
+                {
+                    await _readLoopTask.ConfigureAwait(false);
+                }
+            }
+            catch (OperationCanceledException) { }
+            finally
+            {
+                ClosePort();
+                _cts?.Dispose();
+                _cts = null;
+                _readLoopTask = null;
+            }
+        }
+
+        public void Dispose()
+        {
+            // Sync fallback
+            _cts?.Cancel();
+            ClosePort();
+            _cts?.Dispose();
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await DisconnectAsync().ConfigureAwait(false);
         }
     }
 }
