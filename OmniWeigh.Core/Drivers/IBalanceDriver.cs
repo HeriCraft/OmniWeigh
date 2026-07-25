@@ -1,7 +1,7 @@
-﻿namespace OmniWeigh.Core.Drivers
+namespace OmniWeigh.Core.Drivers
 {
     // Lightweight immutable record to transport richer weight frames from drivers
-    public record WeightReading(double Value, bool IsStable, string RawFrame);
+    public record WeightReading(double Value, string Unit, bool IsStable, string RawFrame);
 
     public interface IBalanceDriver : IDisposable
     {
@@ -20,6 +20,7 @@
 
         // Connect/Disconnect the driver. Implementations should honor cancellation when possible.
         Task ConnectedAsync(string portName, int baudRate);
+        Task ConnectedAsync(OmniWeigh.Core.Models.HardwareProfile profile);
         Task DisconnectAsync();
 
         // Default convenience overloads added to allow future async cancellation-aware APIs without

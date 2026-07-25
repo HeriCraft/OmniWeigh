@@ -57,7 +57,7 @@ namespace OmniWeigh.Desktop
             services.AddSingleton<IClientService, ClientService>();
             services.AddSingleton<IProductService, ProductService>();
             services.AddSingleton<IVehicleService, VehicleService>();
-            services.AddSingleton<IBalanceDriver, MockBalanceDriver>();
+            services.AddSingleton<IBalanceDriver, GenericAsciiBalanceDriver>();
             services.AddSingleton<ISettingsService, SettingsService>();
 
             // ViewModels
