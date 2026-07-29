@@ -1,0 +1,21 @@
+PROPRIETARY SOFTWARE LICENSE AGREEMENT — OMNIWEIGH
+
+Copyright 2026 Granix.
+
+1. LICENSE GRANT
+Granix ("Licensor") grants you a limited, non-exclusive, non-transferable, and non-sublicensable license to install and use the OmniWeigh software ("Software") in accordance with this agreement.
+
+2. RESTRICTIONS
+You shall not:
+- Copy, modify, or create derivative works of the Software.
+- Reverse engineer, decompile, or disassemble the Software.
+- Rent, lease, lend, sell, or redistribute the Software.
+
+3. OWNERSHIP
+The Software is licensed, not sold. Licensor retains all intellectual property rights in the Software.
+
+4. TERMINATION
+This license is effective until terminated. Your rights under this license will terminate automatically without notice from the Licensor if you fail to comply with any of these terms.
+
+5. DISCLAIMER OF WARRANTY
+The Software is provided "AS IS", without warranty of any kind, express or implied.

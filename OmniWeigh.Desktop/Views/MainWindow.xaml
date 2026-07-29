@@ -4,8 +4,10 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:converters="clr-namespace:OmniWeigh.Desktop.Converters;assembly=OmniWeigh.Desktop"
+        xmlns:local="clr-namespace:OmniWeigh.Desktop.Views"
         mc:Ignorable="d"
-        Title="OmniWeigh" Height="840" Width="1150"
+        Title="OmniWeigh - par GRANIX" Height="840" Width="1150"
+        WindowStartupLocation="CenterScreen"
         Background="{StaticResource ApplicationBackgroundBrush}" FontFamily="Segoe UI">
 
     <Window.InputBindings>
@@ -29,7 +31,8 @@
 
             <StackPanel Grid.Row="0" VerticalAlignment="Center" Margin="20,0">
                 <TextBlock Text="⚖️ OmniWeigh" Foreground="White" FontSize="22" FontWeight="Bold"/>
-                <TextBlock Text="Pesage • Métrologie • Maintenance" Foreground="{StaticResource MutedSecondaryBrush}" FontSize="11" Margin="2,2,0,0"/>
+                <TextBlock Text="par GRANIX" Foreground="{StaticResource MutedSecondaryBrush}" FontSize="12" Margin="2,0,0,0" FontStyle="Italic"/>
+                <TextBlock Text="Pesage • Métrologie • Maintenance" Foreground="{StaticResource MutedSecondaryBrush}" FontSize="11" Margin="2,5,0,0"/>
             </StackPanel>
 
             <StackPanel Grid.Row="1" Margin="10,10,10,0">

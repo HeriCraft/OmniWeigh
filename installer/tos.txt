@@ -1,0 +1,20 @@
+Terms of Service (ToS) – Omniweigh
+
+Last Updated: July 25, 2026
+
+Welcome to OmniWeigh! These Terms of Service govern your use of the OmniWeigh software and related services provided by Granix. By installing, accessing, or using the software, you agree to be bound by these Terms.
+
+1. Acceptance of Terms
+By checking the agreement box during installation, you confirm that you have read, understood, and agreed to these Terms of Service.
+
+2. License and Usage
+You are granted a limited license to use OmniWeigh for your internal business operations. The software includes hardware-locked licensing verification.
+
+3. Privacy and Data Collection
+During installation and usage, we collect basic company information and hardware fingerprints to validate your license and provide support. We respect your privacy and handle data in accordance with applicable laws.
+
+4. Limitation of Liability
+Granix shall not be liable for any indirect, incidental, or consequential damages resulting from the use or inability to use the software.
+
+5. Modifications
+We reserve the right to modify these Terms of Service at any time. Continued use of the software constitutes acceptance of modified terms.

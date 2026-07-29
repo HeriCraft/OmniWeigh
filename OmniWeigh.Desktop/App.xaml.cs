@@ -5,6 +5,11 @@ using Microsoft.Extensions.Logging;
 using OmniWeigh.Core.Services;
 using OmniWeigh.Core.Drivers;
 using OmniWeigh.Desktop.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using System.IO;
+using System.Text.Json;
+using OmniWeigh.Core.Models;
+using System.Linq;
 
 namespace OmniWeigh.Desktop
 {
@@ -23,6 +28,8 @@ namespace OmniWeigh.Desktop
 
             _serviceProvider = services.BuildServiceProvider();
 
+            SeedDatabaseIfRequired(_serviceProvider);
+
             // Resolve ViewModel and initialize before showing the main window
             var mainWindow = new Views.MainWindow();
             var vm = _serviceProvider.GetRequiredService<WeighingViewModel>();
@@ -32,6 +39,50 @@ namespace OmniWeigh.Desktop
             _ = vm.InitializeAsync();
 
             mainWindow.Show();
+        }
+
+        private void SeedDatabaseIfRequired(IServiceProvider provider)
+        {
+            try
+            {
+                string appDir = AppDomain.CurrentDomain.BaseDirectory;
+                string seedFile = Path.Combine(appDir, "initial_company.json");
+
+                if (File.Exists(seedFile))
+                {
+                    string json = File.ReadAllText(seedFile);
+
+                    var options = new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true,
+                        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+                    };
+
+                    var companySeed = JsonSerializer.Deserialize<Company>(json, options);
+
+                    if (companySeed != null)
+                    {
+                        using (var scope = provider.CreateScope())
+                        {
+                            var dbContext = scope.ServiceProvider.GetRequiredService<OmniWeigh.Core.Data.OmniDbContext>();
+                            
+                            dbContext.Database.Migrate();
+
+                            if (!dbContext.Companies.Any())
+                            {
+                                dbContext.Companies.Add(companySeed);
+                                dbContext.SaveChanges();
+                            }
+                        }
+                    }
+
+                    File.Delete(seedFile);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error seeding company: {ex.Message}");
+            }
         }
 
         private void ConfigureServices(IServiceCollection services)
