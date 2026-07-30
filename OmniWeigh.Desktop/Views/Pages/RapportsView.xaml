@@ -248,24 +248,32 @@
                         <TextBlock Text="Filtres d'exportation" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,20"/>
                         
                         <Grid Margin="0,0,0,20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="220"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Date de début" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,5"/>
-                                <DatePicker SelectedDate="{Binding StartDate}" Height="35" Background="White"/>
-                            </StackPanel>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Date de début" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,5"/>
+                            <DatePicker Grid.Row="1" Grid.Column="0" SelectedDate="{Binding StartDate}" Height="35" Margin="0,0,10,0"/>
 
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Date de fin" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,5"/>
-                                <DatePicker SelectedDate="{Binding EndDate}" Height="35" Background="White"/>
-                            </StackPanel>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Date de fin" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,5"/>
+                            <DatePicker Grid.Row="1" Grid.Column="1" SelectedDate="{Binding EndDate}" Height="35" Margin="0,0,10,0"/>
+
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Client (Optionnel)" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,5"/>
+                            <ComboBox Grid.Row="1" Grid.Column="2" ItemsSource="{Binding ClientsList}" SelectedItem="{Binding SelectedClientFilter}" DisplayMemberPath="Name" Height="35" Margin="0,0,10,0" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Name"/>
+
+                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Produit (Optionnel)" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,5"/>
+                            <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding ProductsList}" SelectedItem="{Binding SelectedProductFilter}" DisplayMemberPath="Name" Height="35" Margin="0,0,10,0" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Name"/>
+
+                            <Button Grid.Row="1" Grid.Column="4" Command="{Binding RefreshDataCommand}" Content="Actualiser le Dashboard" Background="#333333" Foreground="White" BorderThickness="0" Height="35" Padding="15,0" HorizontalAlignment="Left"/>
                         </Grid>
-                        
-                        <Button Command="{Binding RefreshDataCommand}" Content="Appliquer les filtres (MAJ Dashboard)" Background="#333333" Foreground="White" BorderThickness="0" Height="40" Margin="0,0,0,30" Padding="20,0"/>
 
                         <Separator Background="#333333" Margin="0,0,0,30"/>
 
@@ -273,6 +281,14 @@
                         <TextBlock Text="Génère un fichier Excel (.xlsx) contenant toutes les pesées effectuées dans la période sélectionnée." Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,15"/>
                         
                         <StackPanel Orientation="Horizontal">
+                            <Button Command="{Binding ExportToCsvCommand}" Content="Exporter en CSV" Background="#2980B9" Foreground="White" BorderThickness="0" Height="40" Padding="30,0" Margin="0,0,15,0">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="5"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
+
                             <Button Command="{Binding ExportToExcelCommand}" Content="Exporter en Excel" Background="#1D6F42" Foreground="White" BorderThickness="0" Height="40" Padding="30,0" Margin="0,0,15,0">
                                 <Button.Resources>
                                     <Style TargetType="Border">

@@ -16,7 +16,7 @@ namespace OmniWeigh.Desktop.ViewModels
 {
     public partial class ParametresViewModel : ObservableObject
     {
-        private readonly ISettingsService _settingsService;
+        private readonly IConfigurationRegistry _configRegistry;
 
         [ObservableProperty]
         private string _companyName = string.Empty;
@@ -77,9 +77,9 @@ namespace OmniWeigh.Desktop.ViewModels
         [ObservableProperty]
         private string _selectedParity = "None";
 
-        public ParametresViewModel(ISettingsService settingsService)
+        public ParametresViewModel(IConfigurationRegistry configRegistry)
         {
-            _settingsService = settingsService;
+            _configRegistry = configRegistry;
             RefreshComPorts();
         }
 
@@ -95,29 +95,32 @@ namespace OmniWeigh.Desktop.ViewModels
 
         public async Task InitializeAsync()
         {
-            var company = await _settingsService.GetCompanyAsync();
-            CompanyName = company.Name;
-            CompanySlogan = company.Slogan;
-            CompanyAddress1 = company.Address1;
-            CompanyAddress2 = company.Address2;
-            CompanyPhone = company.Phone;
-            CompanyEmail = company.Email;
-            CompanyLogoPath = string.IsNullOrWhiteSpace(company.LogoPath) ? null : company.LogoPath;
+            await _configRegistry.InitializeAsync();
+            var company = _configRegistry.CurrentCompany;
+            if (company != null)
+            {
+                CompanyName = company.Name;
+                CompanySlogan = company.Slogan;
+                CompanyAddress1 = company.Address1;
+                CompanyAddress2 = company.Address2;
+                CompanyPhone = company.Phone;
+                CompanyEmail = company.Email;
+                CompanyLogoPath = string.IsNullOrWhiteSpace(company.LogoPath) ? null : company.LogoPath;
+            }
 
-            var driver = await _settingsService.GetAppSettingAsync("ScaleDriver", "MockBalanceDriver");
-            if (AvailableScaleDrivers.Contains(driver)) SelectedScaleDriver = driver;
+            var profile = _configRegistry.CurrentHardwareProfile;
+            
+            if (AvailableScaleDrivers.Contains(profile.DriverType)) SelectedScaleDriver = profile.DriverType;
 
-            var comPort = await _settingsService.GetAppSettingAsync("ComPort", "");
-            SelectedComPort = AvailableComPorts.Contains(comPort) ? comPort : (AvailableComPorts.FirstOrDefault() ?? "");
+            SelectedComPort = AvailableComPorts.Contains(profile.ComPort) ? profile.ComPort : (AvailableComPorts.FirstOrDefault() ?? "");
 
-            if (int.TryParse(await _settingsService.GetAppSettingAsync("BaudRate", "9600"), out int baudRate))
-                SelectedBaudRate = baudRate;
+            if (AvailableBaudRates.Contains(profile.BaudRate))
+                SelectedBaudRate = profile.BaudRate;
 
-            if (int.TryParse(await _settingsService.GetAppSettingAsync("DataBits", "8"), out int dataBits))
-                SelectedDataBits = dataBits;
+            if (AvailableDataBits.Contains(profile.DataBits))
+                SelectedDataBits = profile.DataBits;
 
-            var parity = await _settingsService.GetAppSettingAsync("Parity", "None");
-            if (AvailableParities.Contains(parity)) SelectedParity = parity;
+            if (AvailableParities.Contains(profile.Parity)) SelectedParity = profile.Parity;
         }
 
         [RelayCommand]
@@ -151,20 +154,24 @@ namespace OmniWeigh.Desktop.ViewModels
                     LogoPath = CompanyLogoPath ?? string.Empty
                 };
 
-                var appSettings = new Dictionary<string, string>
+                var hardwareProfile = new HardwareProfile
                 {
-                    { "ScaleDriver", SelectedScaleDriver },
-                    { "ComPort", SelectedComPort },
-                    { "BaudRate", SelectedBaudRate.ToString() },
-                    { "DataBits", SelectedDataBits.ToString() },
-                    { "Parity", SelectedParity }
+                    DriverType = SelectedScaleDriver,
+                    ComPort = SelectedComPort,
+                    BaudRate = SelectedBaudRate,
+                    DataBits = SelectedDataBits,
+                    Parity = SelectedParity
                 };
 
-                await _settingsService.SaveAllSettingsAsync(company, appSettings);
+                await _configRegistry.UpdateCompanyAsync(company);
+                await _configRegistry.UpdateHardwareProfileAsync(hardwareProfile);
                 
-                // Re-bind logo path in case it was copied to local AppData
-                var updatedCompany = await _settingsService.GetCompanyAsync();
-                CompanyLogoPath = string.IsNullOrWhiteSpace(updatedCompany.LogoPath) ? null : updatedCompany.LogoPath;
+                // Re-bind logo path in case it was modified
+                var updatedCompany = _configRegistry.CurrentCompany;
+                if (updatedCompany != null)
+                {
+                    CompanyLogoPath = string.IsNullOrWhiteSpace(updatedCompany.LogoPath) ? null : updatedCompany.LogoPath;
+                }
 
                 var successDialog = new InformationDialog("Paramètres sauvegardés avec succès.", "Succès");
                 successDialog.ShowDialog();

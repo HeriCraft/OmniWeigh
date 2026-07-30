@@ -4,6 +4,7 @@ namespace OmniWeigh.Core.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string ReferenceCode { get; set; } = string.Empty;
         // Barcode is used in the desktop app to store image filename
         public string Barcode { get; set; } = string.Empty;
         // Prix unitaire obligatoire (par défaut 0)

@@ -12,10 +12,16 @@ Elle s'adresse aussi bien aux **parties prenantes fonctionnelles** (Directeurs, 
 
 Le module de "Prise de Poids" a été conçu pour maximiser la productivité des opérateurs de pont-bascule. Lorsqu'une file de camions ou de marchandises attend d'être pesée, le logiciel permet de regrouper de multiples pesées sous un même document principal (par exemple, un **Bon de Livraison** ou un **Bon de Réception**).
 
-**Comment ça marche ?**
-1. **Initialisation :** L'opérateur ouvre une nouvelle session. Le système génère automatiquement un document maître (ex: Bon de Livraison).
-2. **Pesées consécutives :** Pour chaque passage sur la bascule, l'opérateur valide la pesée. Une référence unique de pesée est générée instantanément. Le poids brut et la tare sont capturés sans obliger l'utilisateur à naviguer hors de l'écran principal.
-3. **Clôture :** Une fois la série terminée, l'opérateur clique sur "Terminer la série". Le logiciel regroupe alors l'historique complet de la session et génère le document final.
+**Règles de Sécurité & Manipulation (Workflow) :**
+1. **Initialisation & Verrouillage du Client (Client Freeze) :** 
+   L'opérateur ouvre une nouvelle session et sélectionne un **Client**. Dès que la première pesée de la série est enregistrée, **le champ Client est verrouillé (figé)** pour toute la durée de la session active. Cette règle de sécurité stricte empêche le mélange de données et garantit que toutes les marchandises d'un même Bon de Livraison (BL) appartiennent au même client.
+2. **Recherche de Produit par Référence :** 
+   Pour accélérer la saisie, la liste déroulante des produits (Dropdown) permet une recherche ultra-rapide. Les opérateurs peuvent taper soit le nom du produit, soit sa **Référence / SKU (Product Reference)** pour filtrer instantanément le catalogue, un gain de temps crucial lors de l'enchaînement des camions.
+3. **Opérations de Tare Autonome (Standalone Tare) :** 
+   OmniWeigh permet de gérer les tares de manière indépendante des profils de véhicules. L'opérateur peut saisir manuellement le poids de l'emballage (palette, conteneur, ou fût) directement sur l'interface. Le système applique alors automatiquement la formule de calcul métrologique : 
+   `Poids Net = Poids Brut - Poids Tare`.
+4. **Pesées consécutives :** Pour chaque passage sur la bascule, l'opérateur valide la pesée. Une référence unique de pesée est générée instantanément.
+5. **Clôture :** Une fois la série terminée, l'opérateur clique sur "Terminer la série". Le logiciel regroupe alors l'historique complet de la session, réinitialise l'interface, et génère le document final.
 
 ### 1.2. Comprendre la Génération Automatique des Identifiants
 
@@ -54,7 +60,31 @@ Cette table est liée par clé étrangère à la table `WeighingSession` (relati
 * Le **Poids Net (`NetWeight`)** n'est pas stocké physiquement en base. C'est une propriété calculée à la volée (`GrossWeight - Tare`) au niveau du modèle C# pour éviter les désynchronisations de données.
 * La génération de la séquence `BL-xxxx` est gérée par le service `DocumentSequenceService` qui interroge et incrémente la table `SequenceTracker` (suivi des compteurs par `EntityType`).
 
-### 2.2. Diagrammes de Flux de Séquence (Mermaid.js)
+### 2.2. Diagrammes de Flux et d'États (Mermaid.js)
+
+#### State Diagram : Cycle de vie d'une Session de Pesée (Weighing Session Lifecycle)
+Ce diagramme d'états illustre la règle de "Client Freeze" et la protection de la session.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle: Application Démarrée
+    
+    Idle --> ClientSelected: Nouvelle Session Ouverte\nSélection du Client & Document
+    ClientSelected --> FirstRowSaved: Validation 1ère Pesée (Enregistrer)
+    
+    state FirstRowSaved {
+        [*] --> ClientLocked
+        ClientLocked --> SubsequentRowsReady: UI bloque Dropdown Client\nAutorise sélection Produit/Tare
+    }
+    
+    FirstRowSaved --> SubsequentRowsSaved: Validation N-ième Pesée
+    SubsequentRowsSaved --> FirstRowSaved: Boucle "No-Pause"
+    
+    FirstRowSaved --> SessionClosed: Terminer la série (Impression BL)
+    SubsequentRowsSaved --> SessionClosed: Terminer la série (Impression BL)
+    
+    SessionClosed --> Idle: Réinitialisation du State\n(Déverrouillage Client)
+```
 
 #### Flow 1 : Initialisation de Session & Génération d'ID
 Ce flux illustre comment l'interface utilisateur WPF initialise la prise de poids.
@@ -138,7 +168,7 @@ Ce modèle agrège les métadonnées de la transaction pour SIMEX-ci.
 | `Client` | `Client` | Objet contenant les infos du client | SIMEX-CI, MADAGASCAR, LOGISTIQUE S.A. |
 | `SignatureBase64` | `string` | Chaîne encodée de la signature numérisée | `data:image/png;base64,...` |
 
-#### Modèle `WeighingHistory` (Historique des Pesées - Table `history`)
+#### Modèle `WeighingHistory` (Historique des Pesées / Détails du BL - Table `history`)
 Ce modèle trace individuellement le contenu du pont-bascule.
 
 | Champ | Type (C#) | Description métier | Remarques |
@@ -147,9 +177,9 @@ Ce modèle trace individuellement le contenu du pont-bascule.
 | `SessionId` | `Guid` | Clé étrangère vers la session parente | FK -> `WeighingSession` |
 | `WeighingReference` | `string` | Référence métier unique de la pesée | Format : `PP-` + UUID |
 | `ProductId` | `int` | Produit lié (Désignation) | FK -> `Product` |
-| `GrossWeight` | `double` | Poids brut enregistré | Capture depuis l'indicateur |
-| `Tare` | `double` | Tare du camion/contenant | Saisie manuelle ou en mémoire |
-| `NetWeight` | `double` | Poids net de la marchandise | Calculé : `GrossWeight - Tare` |
+| `GrossWeight` | `double` | Poids brut enregistré sur la balance (Poids total de l'objet posé). | Capture depuis l'indicateur matériel. |
+| `TareWeight` (Tare) | `double` | Poids de l'emballage, du conteneur ou de la palette (Tare). | Mode autonome : Saisie manuelle par l'opérateur. |
+| `NetWeight` | `double` | Poids net effectif de la marchandise. | Calculé : `GrossWeight - TareWeight`. |
 | `Quantity` | `double` | Quantité physique | Lié au champ `Unit` |
 | `Unit` | `UnitType` | Unité de mesure (Enum) | `PCS` (Pièces), `KG` |
 | `Observation` | `string?` | Bloc de commentaires ou remarques | Nullable |
@@ -158,6 +188,7 @@ Ce modèle trace individuellement le contenu du pont-bascule.
 | Champ | Type (C#) | Description métier | Remarques |
 | :--- | :--- | :--- | :--- |
 | `Name` | `string` | Désignation du produit | - |
+| `ProductReference` | `string` | Référence SKU ou Code du produit | Utilisé pour la recherche ultra-rapide (Lookup) |
 | `Barcode` | `string` | Code-barres ou référence image (Desktop) | Utilisé dans l'UI Desktop |
 | `UnitPrice` | `decimal` | Prix unitaire (Obligatoire) | Défaut: `0m` |
 | `Currency` | `string` | Devise utilisée | Défaut: `"MGA"` (Ariary) |

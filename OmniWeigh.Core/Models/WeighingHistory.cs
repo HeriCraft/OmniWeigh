@@ -14,16 +14,16 @@ namespace OmniWeigh.Core.Models
         public string WeighingReference { get; set; } = string.Empty;
 
         // Weighing metrics
-        public double GrossWeight { get; set; }
-        public double Tare { get; set; }
-        public double Quantity { get; set; }
+        public decimal GrossWeight { get; set; }
+        public decimal TareWeight { get; set; }
+        public decimal Quantity { get; set; }
         
         public UnitType Unit { get; set; } = UnitType.PCS;
 
         public string? Observation { get; set; }
 
         // Automatically computed property
-        public double NetWeight => GrossWeight - Tare;
+        public decimal NetWeight => GrossWeight - TareWeight;
 
         // Foreign Keys and Navigation Properties (EF Core)
         public int ProductId { get; set; }

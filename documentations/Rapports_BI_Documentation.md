@@ -15,10 +15,11 @@ Le tableau de bord décisionnel offre aux managers une vision claire des opérat
 * **Top Client (TopClient) :** Le client ou partenaire logistique ayant généré le plus d'activité.
 * **Poids Moyen par Session (AverageWeightPerSession) :** Poids net moyen d'un camion ou d'un pesage. Utile pour détecter les surcharges ou les chargements sous-optimisés.
 
-### 1.2. Exportations Exécutives (PDF & Excel)
-Le module permet d'extraire la donnée analytique sous deux formats professionnels :
+### 1.2. Exportations Exécutives (PDF & Excel / CSV)
+Le module permet d'extraire la donnée analytique sous deux formats professionnels. Avant l'exportation, les opérateurs peuvent appliquer des **Filtres Multi-Axes** (multi-axis filters) pour cibler précisément les données : filtrage par Plage de Dates (Date Range), par Client, et par Produit.
+
 * **Rapport Exécutif PDF :** Un document synthétique, prêt à être imprimé ou envoyé par e-mail, formaté avec le logo de l'entreprise. Il affiche les totaux agrégés (par Produit ou par Client) avec un rendu visuel net.
-* **Extraction Excel (.xlsx) :** Permet une analyse plus profonde. Les données sont exportées sous forme de tableau formaté, permettant aux analystes de créer leurs propres tableaux croisés dynamiques (TCD).
+* **Extraction Excel / CSV (.xlsx) :** Permet une analyse plus profonde. Les données filtrées sont exportées sous forme de tableau formaté. Ce fichier CSV généré inclut toutes les métriques de base (Brut, Tare, Net, Référence) permettant aux analystes de créer leurs propres tableaux croisés dynamiques (TCD).
 
 ---
 
@@ -98,3 +99,18 @@ Représente une ligne de résultat consolidée après un `GROUP BY` exécuté c�
 | `TareTotal` | `SUM(Tare)` | La somme consolidée des tares. |
 | `PoidsNetTotal` | `SUM(GrossWeight - Tare)` | La somme des poids nets réels (calculée dynamiquement en SQL). |
 | `MoyennePoidsNet`| `AVG(GrossWeight - Tare)` | Le poids net moyen par rotation/camion. |
+
+### 2.3. Schéma de Données CSV (Export Brut)
+Lors de l'exportation Excel/CSV pour l'analyse, le fichier généré contient les données transactionnelles désagrégées avec les définitions explicites suivantes :
+
+| Colonne CSV | Type de Donnée | Définition & Règle Métier |
+| :--- | :--- | :--- |
+| `WeighingReference` | Texte | Identifiant unique de la transaction de pesée (`PP-...`). |
+| `ProductReference` | Texte | Code SKU ou Référence du produit pesé. |
+| `ProductName` | Texte | Nom complet du produit. |
+| `ClientName` | Texte | Nom du client rattaché à la session. |
+| `GrossWeight` | Numérique | Poids total lu sur le pont-bascule (marchandise + contenant). |
+| `TareWeight` | Numérique | Poids de l'emballage ou du contenant saisi (Tare autonome). |
+| `NetWeight` | Numérique | Poids effectif de la marchandise calculé : `GrossWeight - TareWeight`. |
+| `Unit` | Texte | L'unité (ex: KG, T). |
+| `Timestamp` | Date/Heure | Horodatage de validation de la pesée. |

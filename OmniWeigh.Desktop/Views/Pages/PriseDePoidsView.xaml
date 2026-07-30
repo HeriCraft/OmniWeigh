@@ -7,6 +7,7 @@
              d:DesignHeight="650" d:DesignWidth="950">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVisInverse"/>
         
         <!-- Dropdown item template for Products -->
         <DataTemplate x:Key="ProductItemTemplate">
@@ -239,14 +240,21 @@
                             <RowDefinition Height="45"/>
                             <RowDefinition Height="45"/>
                             <RowDefinition Height="45"/>
+                            <RowDefinition Height="45"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Text="Client" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="0" Grid.Column="1" SelectedItem="{Binding SelectedClientItem}" ItemsSource="{Binding ClientsList}" DisplayMemberPath="Name" Height="35"/>
+                        <Grid Grid.Row="0" Grid.Column="1">
+                            <ComboBox SelectedItem="{Binding SelectedClientItem}" ItemsSource="{Binding ClientsList}" DisplayMemberPath="Name" Height="35" IsEnabled="{Binding IsClientSelectionEnabled}"/>
+                            <Border Background="#C01B2E4A" CornerRadius="4" Visibility="{Binding HasSessionEntries, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" Padding="5,2">
+                                <ToolTipService.ToolTip>Le client ne peut pas être modifié pendant une session active.</ToolTipService.ToolTip>
+                                <TextBlock Text="🔒 Verrouillé" Foreground="#F39C12" FontSize="11" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
 
                         <TextBlock Grid.Row="1" Text="Produit" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1" SelectedItem="{Binding SelectedProductItem}" ItemsSource="{Binding ProductsList}" ItemTemplate="{StaticResource ProductItemTemplate}" Height="35"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" SelectedItem="{Binding SelectedProductItem}" ItemsSource="{Binding ProductsList}" DisplayMemberPath="DisplayText" Height="35" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="DisplayText"/>
 
                         <TextBlock Grid.Row="2" Text="Quantité" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Quantity}" Height="35" Foreground="White" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}"/>
@@ -257,8 +265,32 @@
                         <TextBlock Grid.Row="4" Text="Véhicule" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
                         <ComboBox Grid.Row="4" Grid.Column="1" SelectedItem="{Binding SelectedVehicleItem}" ItemsSource="{Binding VehiclesList}" ItemTemplate="{StaticResource VehicleItemTemplate}" Height="35"/>
                         
-                        <TextBlock Grid.Row="5" Text="Observation" Foreground="{StaticResource MenuForegroundBrush}" Margin="0,10,0,0"/>
-                        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Observation}" Height="50" Margin="0,10,0,0" Foreground="White" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                        <TextBlock Grid.Row="5" Text="Tare Manuelle" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ToggleButton IsChecked="{Binding IsTareEnabled}" Content="ON" Width="35" Height="25" Margin="0,0,10,0">
+                                <ToggleButton.Style>
+                                    <Style TargetType="ToggleButton">
+                                        <Setter Property="Background" Value="#34495E"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource AccentWarningBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="False">
+                                                <Setter Property="Content" Value="OFF"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ToggleButton.Style>
+                            </ToggleButton>
+                            <TextBox Text="{Binding Tare, StringFormat='{}{0:F2}', UpdateSourceTrigger=PropertyChanged}" 
+                                     Visibility="{Binding IsTareEnabled, Converter={StaticResource BoolToVis}}" 
+                                     Foreground="{StaticResource AccentWarningBrush}" FontSize="15" FontWeight="Bold" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" Width="100" Height="25" Padding="5,0"/>
+                            <TextBlock Text=" kg" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" Margin="5,0,0,0" Visibility="{Binding IsTareEnabled, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="6" Text="Observation" Foreground="{StaticResource MenuForegroundBrush}" Margin="0,10,0,0"/>
+                        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Observation}" Height="50" Margin="0,10,0,0" Foreground="White" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
                     </Grid>
                 </StackPanel>
             </Border>
@@ -281,7 +313,7 @@
                     <TextBlock Grid.Row="0" Text="Poids Brut" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PoidsBrut, StringFormat='{}{0:F2}'}" Foreground="{StaticResource AccentSuccessBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
 
-                    <TextBlock Grid.Row="1" Text="Tare" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Text="Tare Appliquée" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Tare, StringFormat='{}{0:F2}'}" Foreground="{StaticResource AccentWarningBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
 
                     <TextBlock Grid.Row="2" Text="Poids Net" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>

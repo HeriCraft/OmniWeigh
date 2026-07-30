@@ -8,5 +8,7 @@ namespace OmniWeigh.Core.Services
     {
         Task<IEnumerable<ProductDto>> GetAllAsync();
         Task<ProductDto> AddAsync(ProductDto dto, string? imageSourcePath = null);
+        Task<ProductDto?> GetByReferenceCodeAsync(string referenceCode);
+        Task<IEnumerable<ProductDto>> SearchAsync(string query);
     }
 }

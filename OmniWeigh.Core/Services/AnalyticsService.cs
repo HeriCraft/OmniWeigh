@@ -37,7 +37,7 @@ namespace OmniWeigh.Core.Services
                 .Where(w => w.Timestamp >= today && w.Timestamp < tomorrow);
 
             var totalWeighings = await query.CountAsync();
-            var totalNetWeight = await query.SumAsync(w => w.GrossWeight - w.Tare);
+            var totalNetWeight = await query.SumAsync(w => w.GrossWeight - w.TareWeight);
 
             var lastDoc = await _dbContext.Documents
                 .AsNoTracking()
@@ -55,7 +55,7 @@ namespace OmniWeigh.Core.Services
                     Timestamp = w.Timestamp,
                     ClientName = w.Session != null && w.Session.Document != null && w.Session.Document.Client != null ? w.Session.Document.Client.Name : "N/A",
                     ProductName = w.Product != null ? w.Product.Name : "N/A",
-                    NetWeight = w.GrossWeight - w.Tare,
+                    NetWeight = w.GrossWeight - w.TareWeight,
                     Unit = w.Unit,
                     DocumentReference = w.Session != null && w.Session.Document != null ? w.Session.Document.DocumentNumber : "-"
                 })
@@ -104,25 +104,31 @@ namespace OmniWeigh.Core.Services
         {
             var query = BuildBaseQuery(filter);
             
-            var totalVolume = await query.SumAsync(h => h.GrossWeight - h.Tare);
+            var totalVolume = await query.SumAsync(h => h.GrossWeight - h.TareWeight);
             
             var totalSessions = await query.Select(h => h.SessionId).Distinct().CountAsync();
 
-            var topProduct = await query
+            var productsVolume = await query
                 .Where(h => h.Product != null)
                 .GroupBy(h => h.Product.Name)
-                .Select(g => new { Name = g.Key, Volume = g.Sum(h => h.GrossWeight - h.Tare) })
+                .Select(g => new { Name = g.Key, Volume = g.Sum(h => h.GrossWeight - h.TareWeight) })
+                .ToListAsync();
+
+            var topProduct = productsVolume
                 .OrderByDescending(x => x.Volume)
                 .Select(x => x.Name)
-                .FirstOrDefaultAsync() ?? "-";
+                .FirstOrDefault() ?? "-";
 
-            var topClient = await query
+            var clientsVolume = await query
                 .Where(h => h.Session != null && h.Session.Document != null && h.Session.Document.Client != null)
                 .GroupBy(h => h.Session.Document.Client.Name)
-                .Select(g => new { Name = g.Key, Volume = g.Sum(h => h.GrossWeight - h.Tare) })
+                .Select(g => new { Name = g.Key, Volume = g.Sum(h => h.GrossWeight - h.TareWeight) })
+                .ToListAsync();
+
+            var topClient = clientsVolume
                 .OrderByDescending(x => x.Volume)
                 .Select(x => x.Name)
-                .FirstOrDefaultAsync() ?? "-";
+                .FirstOrDefault() ?? "-";
 
             return new DashboardKpiDto
             {
@@ -143,7 +149,7 @@ namespace OmniWeigh.Core.Services
                 .Select(g => new TimeSeriesDataPoint
                 {
                     Date = g.Key,
-                    Value = g.Sum(x => x.GrossWeight - x.Tare)
+                    Value = g.Sum(x => x.GrossWeight - x.TareWeight)
                 })
                 .OrderBy(x => x.Date)
                 .ToListAsync();
@@ -155,16 +161,19 @@ namespace OmniWeigh.Core.Services
         {
             var query = BuildBaseQuery(filter);
 
-            var data = await query
+            var groupedData = await query
                 .Where(w => w.Product != null)
                 .GroupBy(w => w.Product.Name)
                 .Select(g => new CategoricalDataPoint
                 {
                     Category = g.Key,
-                    Value = g.Sum(x => x.GrossWeight - x.Tare)
+                    Value = g.Sum(x => x.GrossWeight - x.TareWeight)
                 })
-                .OrderByDescending(x => x.Value)
                 .ToListAsync();
+
+            var data = groupedData
+                .OrderByDescending(x => x.Value)
+                .ToList();
 
             return data;
         }
@@ -177,7 +186,7 @@ namespace OmniWeigh.Core.Services
             // But to be safe across providers, we might need to fetch data or ensure translation.
             // Since this is SQLite, some date functions might need client-side if not mapped, but EF Core 6+ supports it.
             var data = await query
-                .Select(w => new { w.Timestamp, w.GrossWeight, w.Tare })
+                .Select(w => new { w.Timestamp, w.GrossWeight, w.TareWeight })
                 .ToListAsync();
 
             var grouped = data
@@ -185,7 +194,7 @@ namespace OmniWeigh.Core.Services
                 .Select(g => new CategoricalDataPoint
                 {
                     Category = $"{g.Key:00}:00",
-                    Value = g.Sum(x => x.GrossWeight - x.Tare)
+                    Value = g.Sum(x => x.GrossWeight - x.TareWeight)
                 })
                 .OrderBy(x => x.Category)
                 .ToList();
@@ -199,7 +208,7 @@ namespace OmniWeigh.Core.Services
 
             var data = await query
                 .Where(w => w.Session != null && w.Session.Document != null)
-                .Select(w => new { w.Session.Document.Type, w.GrossWeight, w.Tare })
+                .Select(w => new { w.Session.Document.Type, w.GrossWeight, w.TareWeight })
                 .ToListAsync();
 
             var grouped = data
@@ -207,7 +216,7 @@ namespace OmniWeigh.Core.Services
                 .Select(g => new CategoricalDataPoint
                 {
                     Category = g.Key.ToString(),
-                    Value = g.Sum(x => x.GrossWeight - x.Tare)
+                    Value = g.Sum(x => x.GrossWeight - x.TareWeight)
                 })
                 .OrderByDescending(x => x.Value)
                 .ToList();
@@ -221,7 +230,7 @@ namespace OmniWeigh.Core.Services
 
             var data = await query
                 .Where(w => w.Session != null && w.Session.Document != null && w.Session.Document.Client != null)
-                .Select(w => new { w.Session.Document.Client.Name, w.GrossWeight, w.Tare })
+                .Select(w => new { w.Session.Document.Client.Name, w.GrossWeight, w.TareWeight })
                 .ToListAsync();
 
             var grouped = data
@@ -229,7 +238,7 @@ namespace OmniWeigh.Core.Services
                 .Select(g => new CategoricalDataPoint
                 {
                     Category = g.Key,
-                    Value = g.Sum(x => x.GrossWeight - x.Tare)
+                    Value = g.Sum(x => x.GrossWeight - x.TareWeight)
                 })
                 .OrderByDescending(x => x.Value)
                 .Take(10) // Top 10 clients

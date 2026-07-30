@@ -7,5 +7,6 @@ namespace OmniWeigh.Core.Services
     {
         Task<byte[]> GenerateExcelReportAsync(ReportFilter filter);
         Task<byte[]> GeneratePdfReportAsync(ReportFilter filter);
+        Task<byte[]> GenerateCsvReportAsync(ReportFilter filter);
     }
 }

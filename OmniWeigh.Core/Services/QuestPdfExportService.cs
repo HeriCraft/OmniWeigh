@@ -126,7 +126,7 @@ namespace OmniWeigh.Core.Services
                         {
                             table.Cell().Text(record.WeighingReference);
                             table.Cell().AlignRight().Text(record.GrossWeight.ToString("F2"));
-                            table.Cell().AlignRight().Text(record.Tare.ToString("F2"));
+                            table.Cell().AlignRight().Text(record.TareWeight.ToString("F2"));
                             table.Cell().AlignRight().Text(record.NetWeight.ToString("F2"));
                             table.Cell().Text(record.Unit.ToString());
                         }
@@ -185,7 +185,7 @@ namespace OmniWeigh.Core.Services
                     {
                         column.Item().Text(record.WeighingReference).Bold();
                         column.Item().Text($"  Brut: {record.GrossWeight:F2}");
-                        column.Item().Text($"  Tare: {record.Tare:F2}");
+                        column.Item().Text($"  Tare: {record.TareWeight:F2}");
                         column.Item().Text($"  Net:  {record.NetWeight:F2} {record.Unit}");
                     }
                 }
