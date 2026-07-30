@@ -71,6 +71,13 @@ namespace OmniWeigh.Core.Data
                 entity.Property(v => v.Registration).IsRequired();
                 entity.Property(v => v.Type).IsRequired();
             });
+
+            // Configuration de Product
+            modelBuilder.Entity<Product>(entity =>
+            {
+                entity.HasIndex(p => p.ReferenceCode);
+                entity.HasIndex(p => p.Name);
+            });
         }
     }
 }

@@ -35,6 +35,17 @@ namespace OmniWeigh.Desktop
             var vm = _serviceProvider.GetRequiredService<WeighingViewModel>();
             mainWindow.DataContext = vm;
 
+            // Initialize configuration before setting theme
+            var configRegistry = _serviceProvider.GetRequiredService<IConfigurationRegistry>();
+            _ = Task.Run(async () =>
+            {
+                await configRegistry.InitializeAsync();
+                Application.Current.Dispatcher.Invoke(() => 
+                {
+                    OmniWeigh.Desktop.Services.ThemeManager.ApplyTheme(configRegistry.CurrentTheme);
+                });
+            });
+
             // Initialize asynchronously but wait to ensure UI populated
             _ = vm.InitializeAsync();
 

@@ -9,5 +9,8 @@ namespace OmniWeigh.Core.Services
         
         Task<Company?> GetCompanyAsync();
         Task SaveCompanyAsync(Company company);
+
+        Task<string> GetThemePreferenceAsync();
+        Task SaveThemePreferenceAsync(string themeName);
     }
 }

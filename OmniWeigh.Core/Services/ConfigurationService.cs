@@ -77,5 +77,27 @@ namespace OmniWeigh.Core.Services
             }
             await _dbContext.SaveChangesAsync();
         }
+
+        public async Task<string> GetThemePreferenceAsync()
+        {
+            var setting = await _dbContext.AppSettings.FirstOrDefaultAsync(s => s.Key == "Theme");
+            return setting?.Value ?? "Light";
+        }
+
+        public async Task SaveThemePreferenceAsync(string themeName)
+        {
+            var setting = await _dbContext.AppSettings.FirstOrDefaultAsync(s => s.Key == "Theme");
+            if (setting == null)
+            {
+                setting = new AppSetting { Key = "Theme", Value = themeName };
+                _dbContext.AppSettings.Add(setting);
+            }
+            else
+            {
+                setting.Value = themeName;
+                _dbContext.AppSettings.Update(setting);
+            }
+            await _dbContext.SaveChangesAsync();
+        }
     }
 }

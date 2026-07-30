@@ -46,10 +46,10 @@ namespace OmniWeigh.Desktop.ViewModels
         private string? _filterProduct;
 
         [ObservableProperty]
-        private double _filterMinWeight = 0;
+        private decimal _filterMinWeight = 0;
 
         [ObservableProperty]
-        private double _filterMaxWeight = 100000;
+        private decimal _filterMaxWeight = 100000;
 
         public async Task InitializeAsync()
         {

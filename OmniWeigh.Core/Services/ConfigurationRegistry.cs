@@ -9,6 +9,7 @@ namespace OmniWeigh.Core.Services
         
         public HardwareProfile CurrentHardwareProfile { get; private set; } = new HardwareProfile();
         public Company? CurrentCompany { get; private set; }
+        public string CurrentTheme { get; private set; } = "Light";
 
         public event EventHandler? ConfigurationChanged;
 
@@ -24,6 +25,7 @@ namespace OmniWeigh.Core.Services
             
             CurrentHardwareProfile = await configService.GetHardwareProfileAsync();
             CurrentCompany = await configService.GetCompanyAsync();
+            CurrentTheme = await configService.GetThemePreferenceAsync();
             
             NotifyChanged();
         }
@@ -46,6 +48,17 @@ namespace OmniWeigh.Core.Services
             
             await configService.SaveCompanyAsync(company);
             CurrentCompany = company;
+            
+            NotifyChanged();
+        }
+
+        public async Task UpdateThemeAsync(string themeName)
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var configService = scope.ServiceProvider.GetRequiredService<IConfigurationService>();
+            
+            await configService.SaveThemePreferenceAsync(themeName);
+            CurrentTheme = themeName;
             
             NotifyChanged();
         }

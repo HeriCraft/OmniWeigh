@@ -8,9 +8,9 @@ namespace OmniWeigh.Core.Services.DTOs
         public string ClientName { get; set; } = string.Empty;
         public UnitType Unit { get; set; }
         public int TotalPesees { get; set; }
-        public double PoidsBrutTotal { get; set; }
-        public double TareTotal { get; set; }
-        public double PoidsNetTotal { get; set; }
-        public double MoyennePoidsNet { get; set; }
+        public decimal PoidsBrutTotal { get; set; }
+        public decimal TareTotal { get; set; }
+        public decimal PoidsNetTotal { get; set; }
+        public decimal MoyennePoidsNet { get; set; }
     }
 }

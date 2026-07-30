@@ -15,6 +15,7 @@
   <SolidColorBrush x:Key="MutedSecondaryBrush" Color="#5A6E85" />
   <SolidColorBrush x:Key="MutedTextBrush" Color="#6C829D" />
   <SolidColorBrush x:Key="SeparatorBrush" Color="#1B2E4A" />
+  <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFFFFF" />
 
   <!-- Accents -->
   <SolidColorBrush x:Key="AccentInfoBrush" Color="#3498DB" />

@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         Title="OmniWeigh - par GRANIX" Height="840" Width="1150"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource ApplicationBackgroundBrush}" FontFamily="Segoe UI">
+        Background="{DynamicResource ApplicationBackgroundBrush}" FontFamily="Segoe UI">
 
     <Window.InputBindings>
         <KeyBinding Key="F2" Command="{Binding StartNewSessionCommand}" />
@@ -22,7 +22,7 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Grid Grid.Column="0" Background="{StaticResource SidebarBackgroundBrush}">
+        <Grid Grid.Column="0" Background="{DynamicResource SidebarBackgroundBrush}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="90"/>
                 <RowDefinition Height="*"/>
@@ -30,9 +30,9 @@
             </Grid.RowDefinitions>
 
             <StackPanel Grid.Row="0" VerticalAlignment="Center" Margin="20,0">
-                <TextBlock Text="⚖️ OmniWeigh" Foreground="White" FontSize="22" FontWeight="Bold"/>
-                <TextBlock Text="par GRANIX" Foreground="{StaticResource MutedSecondaryBrush}" FontSize="12" Margin="2,0,0,0" FontStyle="Italic"/>
-                <TextBlock Text="Pesage • Métrologie • Maintenance" Foreground="{StaticResource MutedSecondaryBrush}" FontSize="11" Margin="2,5,0,0"/>
+                <TextBlock Text="⚖️ OmniWeigh" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="par GRANIX" Foreground="{DynamicResource MutedSecondaryBrush}" FontSize="12" Margin="2,0,0,0" FontStyle="Italic"/>
+                <TextBlock Text="Pesage • Métrologie • Maintenance" Foreground="{DynamicResource MutedSecondaryBrush}" FontSize="11" Margin="2,5,0,0"/>
             </StackPanel>
 
             <StackPanel Grid.Row="1" Margin="10,10,10,0">
@@ -42,8 +42,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding SelectedMenu}" Value="Accueil">
-                                    <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -56,8 +56,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding SelectedMenu}" Value="Clients">
-                                    <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -70,8 +70,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding SelectedMenu}" Value="Historique">
-                                    <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -84,8 +84,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding SelectedMenu}" Value="Parametres">
-                                    <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -98,8 +98,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding SelectedMenu}" Value="PriseDePoids">
-                                    <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -112,8 +112,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding SelectedMenu}" Value="Produits">
-                                    <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -126,8 +126,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding SelectedMenu}" Value="Rapports">
-                                    <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -140,8 +140,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding SelectedMenu}" Value="Vehicules">
-                                    <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -150,18 +150,18 @@
                 </Button>
             </StackPanel>
 
-            <Border Grid.Row="2" Margin="15" Padding="15" Background="{StaticResource PanelDarkerBrush}" CornerRadius="6">
+            <Border Grid.Row="2" Margin="15" Padding="15" Background="{DynamicResource PanelDarkerBrush}" CornerRadius="6">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                        <Ellipse Width="8" Height="8" Fill="{StaticResource AccentSuccessBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBlock Text="Connexion" Foreground="White" FontWeight="SemiBold"/>
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentSuccessBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Connexion" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding StringFormat='Balance : {0}', Path=BalanceModel}" Foreground="{StaticResource MutedTextBrush}" FontSize="12" Margin="0,2"/>
-                    <TextBlock Text="{Binding StringFormat='Port : {0}', Path=ComPort}" Foreground="{StaticResource MutedTextBrush}" FontSize="12" Margin="0,2"/>
-                    <TextBlock Text="{Binding StringFormat='Mode : {0}', Path=OperationMode}" Foreground="{StaticResource MutedTextBrush}" FontSize="12" Margin="0,8"/>
+                    <TextBlock Text="{Binding StringFormat='Balance : {0}', Path=BalanceModel}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,2"/>
+                    <TextBlock Text="{Binding StringFormat='Port : {0}', Path=ComPort}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,2"/>
+                    <TextBlock Text="{Binding StringFormat='Mode : {0}', Path=OperationMode}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,8"/>
 
-                    <Separator Background="{StaticResource SeparatorBrush}" Margin="0,5"/>
-                    <TextBlock Text="{Binding OperatorName, StringFormat='Opérateur : {0}'}" Foreground="White" FontSize="12" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                    <Separator Background="{DynamicResource SeparatorBrush}" Margin="0,5"/>
+                    <TextBlock Text="{Binding OperatorName, StringFormat='Opérateur : {0}'}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,5,0,0"/>
                 </StackPanel>
             </Border>
         </Grid>

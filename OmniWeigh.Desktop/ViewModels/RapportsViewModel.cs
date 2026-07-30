@@ -21,14 +21,21 @@ namespace OmniWeigh.Desktop.ViewModels
     {
         private readonly IAnalyticsService _analyticsService;
         private readonly IReportExportService _reportExportService;
+        private readonly IClientService _clientService;
+        private readonly IProductService _productService;
 
-        public RapportsViewModel(IAnalyticsService analyticsService, IReportExportService reportExportService)
+        public RapportsViewModel(IAnalyticsService analyticsService, IReportExportService reportExportService, IClientService clientService, IProductService productService)
         {
             _analyticsService = analyticsService;
             _reportExportService = reportExportService;
+            _clientService = clientService;
+            _productService = productService;
             
             StartDate = DateTime.Now.AddDays(-30);
             EndDate = DateTime.Now;
+
+            ClientsList = new System.Collections.ObjectModel.ObservableCollection<OmniWeigh.Core.Services.DTOs.ClientDto>();
+            ProductsList = new System.Collections.ObjectModel.ObservableCollection<OmniWeigh.Core.Services.DTOs.ProductDto>();
         }
 
         [ObservableProperty]
@@ -38,7 +45,16 @@ namespace OmniWeigh.Desktop.ViewModels
         private DateTime _endDate;
 
         [ObservableProperty]
-        private double _totalVolume;
+        private OmniWeigh.Core.Services.DTOs.ClientDto? _selectedClientFilter;
+
+        [ObservableProperty]
+        private OmniWeigh.Core.Services.DTOs.ProductDto? _selectedProductFilter;
+
+        public System.Collections.ObjectModel.ObservableCollection<OmniWeigh.Core.Services.DTOs.ClientDto> ClientsList { get; }
+        public System.Collections.ObjectModel.ObservableCollection<OmniWeigh.Core.Services.DTOs.ProductDto> ProductsList { get; }
+
+        [ObservableProperty]
+        private decimal _totalVolume;
 
         [ObservableProperty]
         private int _totalSessions;
@@ -50,7 +66,7 @@ namespace OmniWeigh.Desktop.ViewModels
         private string _topClient = "-";
 
         [ObservableProperty]
-        private double _averageWeightPerSession;
+        private decimal _averageWeightPerSession;
 
         [ObservableProperty]
         private ISeries[] _volumeSeries = Array.Empty<ISeries>();
@@ -115,6 +131,18 @@ namespace OmniWeigh.Desktop.ViewModels
 
         public async Task InitializeAsync()
         {
+            var clients = await _clientService.GetAllAsync();
+            var products = await _productService.GetAllAsync();
+            
+            System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+            {
+                ClientsList.Clear();
+                foreach (var c in clients) ClientsList.Add(c);
+                
+                ProductsList.Clear();
+                foreach (var p in products) ProductsList.Add(p);
+            });
+
             await RefreshDataAsync();
         }
 
@@ -134,7 +162,7 @@ namespace OmniWeigh.Desktop.ViewModels
             // Load Line Chart (Volume)
             var timeSeries = await _analyticsService.GetVolumeTimeSeriesAsync(filter);
             
-            var values = timeSeries.Select(x => new LiveChartsCore.Defaults.DateTimePoint(x.Date, x.Value)).ToList();
+            var values = timeSeries.Select(x => new LiveChartsCore.Defaults.DateTimePoint(x.Date, (double)x.Value)).ToList();
             VolumeSeries = new ISeries[]
             {
                 new LineSeries<LiveChartsCore.Defaults.DateTimePoint>
@@ -158,7 +186,7 @@ namespace OmniWeigh.Desktop.ViewModels
             {
                 pieSeriesList.Add(new PieSeries<double>
                 {
-                    Values = new[] { item.Value },
+                    Values = new[] { (double)item.Value },
                     Name = item.Category,
                     InnerRadius = 60 // Make it a Donut chart
                 });
@@ -171,7 +199,7 @@ namespace OmniWeigh.Desktop.ViewModels
             {
                 new ColumnSeries<double>
                 {
-                    Values = peakData.Select(x => x.Value).ToArray(),
+                    Values = peakData.Select(x => (double)x.Value).ToArray(),
                     Name = "Activité (kg)",
                     Fill = new SolidColorPaint(new SKColor(50, 115, 246)),
                     MaxBarWidth = 40
@@ -186,7 +214,7 @@ namespace OmniWeigh.Desktop.ViewModels
             {
                 docPieSeriesList.Add(new PieSeries<double>
                 {
-                    Values = new[] { item.Value },
+                    Values = new[] { (double)item.Value },
                     Name = item.Category,
                     InnerRadius = 60
                 });
@@ -199,7 +227,7 @@ namespace OmniWeigh.Desktop.ViewModels
             {
                 new RowSeries<double>
                 {
-                    Values = clientData.Select(x => x.Value).ToArray(),
+                    Values = clientData.Select(x => (double)x.Value).ToArray(),
                     Name = "Volume Transporté (kg)",
                     Fill = new SolidColorPaint(new SKColor(46, 204, 113)),
                     DataLabelsPaint = new SolidColorPaint(new SKColor(255, 255, 255)),
@@ -255,6 +283,39 @@ namespace OmniWeigh.Desktop.ViewModels
                 catch (Exception ex)
                 {
                     MessageBox.Show($"Erreur lors de l'exportation : {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
+        [RelayCommand]
+        private async Task ExportToCsvAsync()
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = "CSV Files|*.csv",
+                FileName = $"Historique_OmniWeigh_{DateTime.Now:yyyyMMdd}.csv",
+                Title = "Exporter les données brutes (Historique)"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                try
+                {
+                    var filter = new OmniWeigh.Core.Services.DTOs.ReportFilter 
+                    { 
+                        StartDate = StartDate, 
+                        EndDate = EndDate,
+                        ClientId = SelectedClientFilter?.Id,
+                        ProductId = SelectedProductFilter?.Id
+                    };
+                    var bytes = await _reportExportService.GenerateCsvReportAsync(filter);
+                    System.IO.File.WriteAllBytes(dialog.FileName, bytes);
+
+                    MessageBox.Show("Exportation CSV terminée avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Erreur lors de l'exportation CSV : {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }

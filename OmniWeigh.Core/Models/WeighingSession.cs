@@ -12,6 +12,8 @@ namespace OmniWeigh.Core.Models
         public DateTime StartedAt { get; set; } = DateTime.Now;
         public DateTime? ClosedAt { get; set; }
 
+        public decimal? TareWeight { get; set; }
+
         public virtual ICollection<WeighingHistory> HistoryRecords { get; set; } = new List<WeighingHistory>();
     }
 }

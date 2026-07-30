@@ -7,8 +7,8 @@ namespace OmniWeigh.Core.Services.DTOs
         public string DeliveryNoteReference { get; set; } = string.Empty;
         public string ClientName { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
-        public double Quantity { get; set; }
+        public decimal Quantity { get; set; }
         public string Unit { get; set; } = string.Empty;
-        public double NetWeight { get; set; }
+        public decimal NetWeight { get; set; }
     }
 }

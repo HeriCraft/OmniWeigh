@@ -9,7 +9,7 @@
         <DataTemplate x:Key="ClientFilterHeaderTemplate">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{Binding}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <ToggleButton x:Name="FilterBtn" Content="&#xE71C;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="12" Width="24" Height="24" Background="Transparent" BorderThickness="0" ToolTip="Filtrer par Client">
+                <ToggleButton x:Name="FilterBtn" Content="&#xE71C;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12" Width="24" Height="24" Background="Transparent" BorderThickness="0" ToolTip="Filtrer par Client">
                     <ToggleButton.Template>
                         <ControlTemplate TargetType="ToggleButton">
                             <Border Background="{TemplateBinding Background}" CornerRadius="4">
@@ -19,14 +19,14 @@
                     </ToggleButton.Template>
                 </ToggleButton>
                 <Popup IsOpen="{Binding IsChecked, ElementName=FilterBtn}" StaysOpen="False" PlacementTarget="{Binding ElementName=FilterBtn}">
-                    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="15">
+                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="15">
                         <Border.Effect>
                             <DropShadowEffect BlurRadius="10" Opacity="0.2"/>
                         </Border.Effect>
                         <StackPanel>
-                            <TextBlock Text="Filtrer par Client" Foreground="White" FontWeight="SemiBold" Margin="0,0,0,10"/>
-                            <TextBox Width="180" Height="28" Text="{Binding DataContext.FilterClient, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="5" Background="{StaticResource FieldBackgroundBrush}" Foreground="White" BorderBrush="{StaticResource FieldBorderBrush}" />
-                            <Button Content="Appliquer" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="100" Height="28" Background="{StaticResource SaveButtonBrush}" Foreground="White" BorderThickness="0">
+                            <TextBlock Text="Filtrer par Client" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <TextBox Width="180" Height="28" Text="{Binding DataContext.FilterClient, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="5" Background="{DynamicResource FieldBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" />
+                            <Button Content="Appliquer" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="100" Height="28" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="4"/>
@@ -42,7 +42,7 @@
         <DataTemplate x:Key="ProductFilterHeaderTemplate">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{Binding}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <ToggleButton x:Name="FilterBtn" Content="&#xE71C;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="12" Width="24" Height="24" Background="Transparent" BorderThickness="0" ToolTip="Filtrer par Produit">
+                <ToggleButton x:Name="FilterBtn" Content="&#xE71C;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12" Width="24" Height="24" Background="Transparent" BorderThickness="0" ToolTip="Filtrer par Produit">
                     <ToggleButton.Template>
                         <ControlTemplate TargetType="ToggleButton">
                             <Border Background="{TemplateBinding Background}" CornerRadius="4">
@@ -52,14 +52,14 @@
                     </ToggleButton.Template>
                 </ToggleButton>
                 <Popup IsOpen="{Binding IsChecked, ElementName=FilterBtn}" StaysOpen="False" PlacementTarget="{Binding ElementName=FilterBtn}">
-                    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="15">
+                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="15">
                         <Border.Effect>
                             <DropShadowEffect BlurRadius="10" Opacity="0.2"/>
                         </Border.Effect>
                         <StackPanel>
-                            <TextBlock Text="Filtrer par Produit" Foreground="White" FontWeight="SemiBold" Margin="0,0,0,10"/>
-                            <TextBox Width="180" Height="28" Text="{Binding DataContext.FilterProduct, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="5" Background="{StaticResource FieldBackgroundBrush}" Foreground="White" BorderBrush="{StaticResource FieldBorderBrush}" />
-                            <Button Content="Appliquer" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="100" Height="28" Background="{StaticResource SaveButtonBrush}" Foreground="White" BorderThickness="0">
+                            <TextBlock Text="Filtrer par Produit" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <TextBox Width="180" Height="28" Text="{Binding DataContext.FilterProduct, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="5" Background="{DynamicResource FieldBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" />
+                            <Button Content="Appliquer" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="100" Height="28" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="4"/>
@@ -75,7 +75,7 @@
         <DataTemplate x:Key="WeightFilterHeaderTemplate">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{Binding}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <ToggleButton x:Name="FilterBtn" Content="&#xE71C;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="12" Width="24" Height="24" Background="Transparent" BorderThickness="0" ToolTip="Plage de Poids">
+                <ToggleButton x:Name="FilterBtn" Content="&#xE71C;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12" Width="24" Height="24" Background="Transparent" BorderThickness="0" ToolTip="Plage de Poids">
                     <ToggleButton.Template>
                         <ControlTemplate TargetType="ToggleButton">
                             <Border Background="{TemplateBinding Background}" CornerRadius="4">
@@ -85,14 +85,14 @@
                     </ToggleButton.Template>
                 </ToggleButton>
                 <Popup IsOpen="{Binding IsChecked, ElementName=FilterBtn}" StaysOpen="False" PlacementTarget="{Binding ElementName=FilterBtn}">
-                    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="15">
+                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="15">
                         <Border.Effect>
                             <DropShadowEffect BlurRadius="15" Opacity="0.25"/>
                         </Border.Effect>
                         <StackPanel Width="220">
-                            <TextBlock Text="Filtrer par Poids Net" Foreground="White" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,10"/>
+                            <TextBlock Text="Filtrer par Poids Net" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,10"/>
                             
-                            <TextBlock HorizontalAlignment="Center" Margin="0,0,0,10" Foreground="{StaticResource AccentInfoBrush}" FontWeight="Bold" FontSize="13">
+                            <TextBlock HorizontalAlignment="Center" Margin="0,0,0,10" Foreground="{DynamicResource AccentInfoBrush}" FontWeight="Bold" FontSize="13">
                                 <Run Text="{Binding DataContext.FilterMinWeight, RelativeSource={RelativeSource AncestorType=DataGrid}, StringFormat={}{0:0}}"/>
                                 <Run Text=" kg  ➔  "/>
                                 <Run Text="{Binding DataContext.FilterMaxWeight, RelativeSource={RelativeSource AncestorType=DataGrid}, StringFormat={}{0:0}}"/>
@@ -105,7 +105,7 @@
                             <TextBlock Text="Poids Maximum :" FontSize="12" Foreground="#A0A0A0"/>
                             <Slider Minimum="0" Maximum="100000" Value="{Binding DataContext.FilterMaxWeight, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" IsSnapToTickEnabled="True" TickFrequency="100" AutoToolTipPlacement="TopLeft"/>
                             
-                            <Button Content="Appliquer le filtre" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="140" Height="30" Background="{StaticResource SaveButtonBrush}" Foreground="White" FontWeight="SemiBold" BorderThickness="0">
+                            <Button Content="Appliquer le filtre" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="140" Height="30" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" BorderThickness="0">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="4"/>
@@ -127,14 +127,14 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="20,15" Margin="0,0,0,15">
+        <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Padding="20,15" Margin="0,0,0,15">
             <Grid>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentInfoBrush}" FontSize="22" Margin="0,0,15,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Historique des Pesées" Foreground="White" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource AccentInfoBrush}" FontSize="22" Margin="0,0,15,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Historique des Pesées" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
                 
-                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding ResetFiltersCommand}" Background="{StaticResource FieldBackgroundBrush}" Foreground="White" Height="34" Padding="15,0" BorderThickness="1" BorderBrush="{StaticResource FieldBorderBrush}">
+                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding ResetFiltersCommand}" Background="{DynamicResource FieldBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" Height="34" Padding="15,0" BorderThickness="1" BorderBrush="{DynamicResource FieldBorderBrush}">
                     <Button.Content>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -148,7 +148,7 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="{StaticResource FieldBackgroundFocusedBrush}"/>
+                                    <Setter Property="Background" Value="{DynamicResource FieldBackgroundFocusedBrush}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -158,7 +158,7 @@
         </Border>
 
         <!-- DataGrid -->
-        <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="15">
+        <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Padding="15">
             <DataGrid ItemsSource="{Binding HistoryRecords}" 
                       VirtualizingStackPanel.IsVirtualizing="True"
                       VirtualizingStackPanel.VirtualizationMode="Recycling"
@@ -171,9 +171,9 @@
                       GridLinesVisibility="None"
                       BorderThickness="0"
                       Background="Transparent"
-                      RowBackground="{StaticResource FieldBackgroundBrush}"
-                      AlternatingRowBackground="{StaticResource CardBackgroundBrush}"
-                      Foreground="White"
+                      RowBackground="{DynamicResource FieldBackgroundBrush}"
+                      AlternatingRowBackground="{DynamicResource CardBackgroundBrush}"
+                      Foreground="{DynamicResource PrimaryTextBrush}"
                       SelectionUnit="FullRow"
                       SelectionMode="Single"
                       ColumnHeaderHeight="38"
@@ -181,11 +181,11 @@
                 
                 <DataGrid.Resources>
                     <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="Background" Value="{StaticResource FieldBackgroundBrush}" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                         <Setter Property="FontWeight" Value="SemiBold" />
                         <Setter Property="Padding" Value="8,6" />
-                        <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
                         <Setter Property="BorderThickness" Value="0,0,0,1" />
                     </Style>
                 </DataGrid.Resources>
@@ -193,26 +193,26 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Date &amp; Heure" Binding="{Binding Timestamp, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="150" />
                     <DataGridTextColumn Header="N° BL" Binding="{Binding DeliveryNoteReference}" Width="140"/>
-                    <DataGridTextColumn Header="Client" Binding="{Binding ClientName}" Width="*" HeaderTemplate="{StaticResource ClientFilterHeaderTemplate}"/>
-                    <DataGridTextColumn Header="Produit" Binding="{Binding ProductName}" Width="*" HeaderTemplate="{StaticResource ProductFilterHeaderTemplate}"/>
+                    <DataGridTextColumn Header="Client" Binding="{Binding ClientName}" Width="*" HeaderTemplate="{DynamicResource ClientFilterHeaderTemplate}"/>
+                    <DataGridTextColumn Header="Produit" Binding="{Binding ProductName}" Width="*" HeaderTemplate="{DynamicResource ProductFilterHeaderTemplate}"/>
                     <DataGridTextColumn Header="Qté" Binding="{Binding Quantity}" Width="70" />
                     <DataGridTextColumn Header="Unité" Binding="{Binding Unit}" Width="70" />
-                    <DataGridTextColumn Header="Poids Net" Binding="{Binding NetWeight, StringFormat='{}{0:0.##} kg'}" Width="130" HeaderTemplate="{StaticResource WeightFilterHeaderTemplate}"/>
+                    <DataGridTextColumn Header="Poids Net" Binding="{Binding NetWeight, StringFormat='{}{0:0.##} kg'}" Width="130" HeaderTemplate="{DynamicResource WeightFilterHeaderTemplate}"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
 
         <!-- Pagination Controls -->
-        <Border Grid.Row="2" Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="15" Margin="0,15,0,0">
+        <Border Grid.Row="2" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Padding="15" Margin="0,15,0,0">
             <Grid>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                     <TextBlock Text="Total : " Foreground="#A0B2C6" FontSize="13" FontWeight="SemiBold"/>
-                    <TextBlock Text="{Binding TotalItems}" Foreground="White" FontSize="14" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding TotalItems}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" FontWeight="Bold"/>
                     <TextBlock Text=" enregistrements" Foreground="#A0B2C6" FontSize="13"/>
                 </StackPanel>
                 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Content="&#xE76B; Précédent" FontFamily="Segoe UI" Command="{Binding PreviousPageCommand}" Width="110" Height="34" Background="{StaticResource FieldBackgroundBrush}" Foreground="White" BorderThickness="1" BorderBrush="{StaticResource FieldBorderBrush}" Margin="0,0,15,0">
+                    <Button Content="&#xE76B; Précédent" FontFamily="Segoe UI" Command="{Binding PreviousPageCommand}" Width="110" Height="34" Background="{DynamicResource FieldBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="1" BorderBrush="{DynamicResource FieldBorderBrush}" Margin="0,0,15,0">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
@@ -220,7 +220,7 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource FieldBackgroundFocusedBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource FieldBackgroundFocusedBrush}"/>
                                     </Trigger>
                                     <Trigger Property="IsEnabled" Value="False">
                                         <Setter Property="Opacity" Value="0.4"/>
@@ -232,12 +232,12 @@
                     
                     <TextBlock VerticalAlignment="Center" Margin="0,0,15,0" FontSize="14" Foreground="#A0B2C6">
                         <Run Text="Page "/>
-                        <Run Text="{Binding CurrentPage}" Foreground="White" FontWeight="Bold"/>
+                        <Run Text="{Binding CurrentPage}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="Bold"/>
                         <Run Text=" sur "/>
-                        <Run Text="{Binding TotalPages}" Foreground="White" FontWeight="Bold"/>
+                        <Run Text="{Binding TotalPages}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="Bold"/>
                     </TextBlock>
                     
-                    <Button Content="Suivant &#xE76C;" FontFamily="Segoe UI" Command="{Binding NextPageCommand}" Width="110" Height="34" Background="{StaticResource SaveButtonBrush}" Foreground="White" BorderThickness="0">
+                    <Button Content="Suivant &#xE76C;" FontFamily="Segoe UI" Command="{Binding NextPageCommand}" Width="110" Height="34" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border Background="{TemplateBinding Background}" CornerRadius="6">
@@ -248,7 +248,7 @@
                                         <Setter Property="Opacity" Value="0.9"/>
                                     </Trigger>
                                     <Trigger Property="IsEnabled" Value="False">
-                                        <Setter Property="Background" Value="{StaticResource FieldBackgroundBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}"/>
                                         <Setter Property="Opacity" Value="0.4"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>

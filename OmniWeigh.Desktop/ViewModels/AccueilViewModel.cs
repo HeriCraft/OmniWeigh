@@ -82,7 +82,7 @@ namespace OmniWeigh.Desktop.ViewModels
         private int _totalWeighingsToday;
 
         [ObservableProperty]
-        private double _totalNetWeightToday;
+        private decimal _totalNetWeightToday;
 
         [ObservableProperty]
         private string _lastDocumentReference = "-";

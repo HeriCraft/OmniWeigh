@@ -5,7 +5,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Themes/Colors.xaml" />
+                <ResourceDictionary Source="Themes/LightTheme.xaml" />
                 <ResourceDictionary Source="Themes/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <!-- Style to apply to dialog windows: not resizable, no minimize/maximize -->
@@ -18,7 +18,7 @@
                 <Setter Property="Template">
                     <Setter.Value>
         <ControlTemplate TargetType="Window">
-            <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="12" Margin="20" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1">
+            <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Margin="20" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="25" ShadowDepth="8" Opacity="0.4"/>
                 </Border.Effect>

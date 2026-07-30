@@ -33,7 +33,7 @@ namespace OmniWeigh.Core.Services
             var driver = CreateCurrentDriver();
             var profile = _registry.CurrentHardwareProfile;
             
-            await driver.ConnectedAsync(profile.ComPort, profile.BaudRate);
+            await driver.ConnectedAsync(profile);
             
             return driver;
         }

@@ -39,7 +39,31 @@ namespace OmniWeigh.Core.Services
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
         }
 
-        public async Task<WeighingHistory> AddWeighingAsync(Guid sessionId, double grossWeight, double tare, double quantity, UnitType unit, int productId, string? observation)
+        public async Task UpdateSessionClientAsync(Guid sessionId, int newClientId)
+        {
+            var session = await _dbContext.WeighingSessions
+                .Include(s => s.Document)
+                .Include(s => s.HistoryRecords)
+                .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+            if (session == null)
+            {
+                throw new ArgumentException("Session non trouvée.", nameof(sessionId));
+            }
+
+            if (session.HistoryRecords.Any())
+            {
+                throw new InvalidOperationException("Impossible de modifier le client d'une session ayant déjà des enregistrements de pesée.");
+            }
+
+            if (session.Document != null)
+            {
+                session.Document.ClientId = newClientId;
+                await _dbContext.SaveChangesAsync();
+            }
+        }
+
+        public async Task<WeighingHistory> AddWeighingAsync(Guid sessionId, decimal grossWeight, decimal tareWeight, decimal quantity, UnitType unit, int productId, string? observation)
         {
             var session = await _dbContext.WeighingSessions.FindAsync(sessionId);
             if (session == null)
@@ -58,7 +82,7 @@ namespace OmniWeigh.Core.Services
                 Timestamp = DateTime.Now,
                 WeighingReference = GenerateWeighingReference(),
                 GrossWeight = grossWeight,
-                Tare = tare,
+                TareWeight = tareWeight,
                 Quantity = quantity,
                 Unit = unit,
                 ProductId = productId,
@@ -84,8 +108,8 @@ namespace OmniWeigh.Core.Services
                 ClientName = record.Session?.Document?.Client?.Name ?? string.Empty,
                 ProductName = record.Product?.Name ?? string.Empty,
                 GrossWeight = record.GrossWeight,
-                Tare = record.Tare,
-                NetWeight = record.GrossWeight - record.Tare,
+                TareWeight = record.TareWeight,
+                NetWeight = record.GrossWeight - record.TareWeight,
                 Quantity = record.Quantity,
                 Unit = record.Unit,
                 Observation = record.Observation
@@ -133,11 +157,11 @@ namespace OmniWeigh.Core.Services
                 }
                 if (filter.MinWeight.HasValue)
                 {
-                    query = query.Where(h => (h.GrossWeight - h.Tare) >= filter.MinWeight.Value);
+                    query = query.Where(h => (h.GrossWeight - h.TareWeight) >= (decimal)filter.MinWeight.Value);
                 }
                 if (filter.MaxWeight.HasValue)
                 {
-                    query = query.Where(h => (h.GrossWeight - h.Tare) <= filter.MaxWeight.Value);
+                    query = query.Where(h => (h.GrossWeight - h.TareWeight) <= (decimal)filter.MaxWeight.Value);
                 }
                 if (filter.StartDate.HasValue)
                 {
@@ -165,7 +189,7 @@ namespace OmniWeigh.Core.Services
                     ProductName = h.Product != null ? h.Product.Name : string.Empty,
                     Quantity = h.Quantity,
                     Unit = h.Unit.ToString(),
-                    NetWeight = h.GrossWeight - h.Tare
+                    NetWeight = h.GrossWeight - h.TareWeight
                 })
                 .ToListAsync();
 

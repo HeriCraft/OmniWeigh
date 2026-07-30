@@ -36,12 +36,12 @@ namespace OmniWeigh.Core.Services
             // on huge sets, storing NetWeight as a persisted computed column is recommended.
             if (filter.MinWeight.HasValue)
             {
-                query = query.Where(h => (h.GrossWeight - h.Tare) >= filter.MinWeight.Value);
+                query = query.Where(h => (h.GrossWeight - h.TareWeight) >= (decimal)filter.MinWeight.Value);
             }
 
             if (filter.MaxWeight.HasValue)
             {
-                query = query.Where(h => (h.GrossWeight - h.Tare) <= filter.MaxWeight.Value);
+                query = query.Where(h => (h.GrossWeight - h.TareWeight) <= (decimal)filter.MaxWeight.Value);
             }
 
             // Foreign Key exact matches
@@ -91,8 +91,8 @@ namespace OmniWeigh.Core.Services
                 ClientName = h.Session.Document.Client.Name,
                 ProductName = h.Product.Name,
                 GrossWeight = h.GrossWeight,
-                Tare = h.Tare,
-                NetWeight = h.GrossWeight - h.Tare,
+                TareWeight = h.TareWeight,
+                NetWeight = h.GrossWeight - h.TareWeight,
                 Quantity = h.Quantity,
                 Unit = h.Unit,
                 Observation = h.Observation

@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignHeight="800" d:DesignWidth="1100"
-             Background="{StaticResource ApplicationBackgroundBrush}">
+             Background="{DynamicResource ApplicationBackgroundBrush}">
              
     <UserControl.InputBindings>
         <KeyBinding Key="F2" Command="{Binding NewWeighingSessionCommand}" />
@@ -27,13 +27,13 @@
 
             <!-- Left: Welcome & Clock -->
             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                <TextBlock Text="Tableau de Bord" Foreground="White" FontSize="36" FontWeight="Light" Margin="0,0,0,5"/>
-                <TextBlock Text="{Binding CurrentDate}" Foreground="{StaticResource MutedTextBrush}" FontSize="16" FontWeight="SemiBold"/>
-                <TextBlock Text="{Binding CurrentTime}" Foreground="White" FontSize="48" FontWeight="Thin" FontFamily="Segoe UI Light" Margin="0,-5,0,0"/>
+                <TextBlock Text="Tableau de Bord" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="36" FontWeight="Light" Margin="0,0,0,5"/>
+                <TextBlock Text="{Binding CurrentDate}" Foreground="{DynamicResource MutedTextBrush}" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding CurrentTime}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="48" FontWeight="Thin" FontFamily="Segoe UI Light" Margin="0,-5,0,0"/>
             </StackPanel>
 
             <!-- Right: Primary Action Card -->
-            <Button Grid.Column="1" Command="{Binding NewWeighingSessionCommand}" Background="{StaticResource AccentInfoBrush}" Foreground="White" BorderThickness="0" Padding="40,25" Cursor="Hand" VerticalAlignment="Center">
+            <Button Grid.Column="1" Command="{Binding NewWeighingSessionCommand}" Background="{DynamicResource AccentInfoBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0" Padding="40,25" Cursor="Hand" VerticalAlignment="Center">
                 <Button.Resources>
                     <Style TargetType="Border">
                         <Setter Property="CornerRadius" Value="12"/>
@@ -58,7 +58,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- 2. Hardware Diagnostic Widget -->
-            <Border Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" CornerRadius="12" Padding="20">
+            <Border Grid.Column="0" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Padding="20">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -66,35 +66,35 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     
-                    <TextBlock Grid.Row="0" Text="STATUT MATÉRIEL" Foreground="{StaticResource MutedTextBrush}" FontSize="12" FontWeight="Bold"/>
+                    <TextBlock Grid.Row="0" Text="STATUT MATÉRIEL" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="Bold"/>
 
                     <!-- LED Indicators -->
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,15,0,15">
-                        <Border Background="#101825" CornerRadius="20" Padding="12,6" Margin="0,0,10,0">
+                        <Border Background="{DynamicResource PanelDarkerBrush}" CornerRadius="20" Padding="12,6" Margin="0,0,10,0">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="10" Height="10" Fill="{Binding ScaleStatusColor}" VerticalAlignment="Center" Margin="0,0,8,0">
                                     <Ellipse.Effect>
                                         <DropShadowEffect Color="{Binding ScaleStatusColor}" BlurRadius="8" ShadowDepth="0"/>
                                     </Ellipse.Effect>
                                 </Ellipse>
-                                <TextBlock Text="{Binding ScaleStatus}" Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding ScaleStatus}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Border>
                         
-                        <Border Background="#101825" CornerRadius="20" Padding="12,6">
+                        <Border Background="{DynamicResource PanelDarkerBrush}" CornerRadius="20" Padding="12,6">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="10" Height="10" Fill="{Binding PrinterStatusColor}" VerticalAlignment="Center" Margin="0,0,8,0">
                                     <Ellipse.Effect>
                                         <DropShadowEffect Color="{Binding PrinterStatusColor}" BlurRadius="8" ShadowDepth="0"/>
                                     </Ellipse.Effect>
                                 </Ellipse>
-                                <TextBlock Text="{Binding PrinterStatus}" Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding PrinterStatus}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
 
                     <!-- Live Digital Readout -->
-                    <Border Grid.Row="2" Background="#0C1521" CornerRadius="8" BorderThickness="1" BorderBrush="#1B2E4A" Padding="15">
+                    <Border Grid.Row="2" Background="{DynamicResource PanelDarkerBrush}" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource FieldBorderBrush}" Padding="15">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -105,7 +105,7 @@
                                     <DropShadowEffect Color="#2ECC71" BlurRadius="15" ShadowDepth="0" Opacity="0.5"/>
                                 </TextBlock.Effect>
                             </TextBlock>
-                            <TextBlock Grid.Column="1" Text="kg" Foreground="{StaticResource MutedTextBrush}" FontSize="18" VerticalAlignment="Bottom" Margin="10,0,0,8"/>
+                            <TextBlock Grid.Column="1" Text="kg" Foreground="{DynamicResource MutedTextBrush}" FontSize="18" VerticalAlignment="Bottom" Margin="10,0,0,8"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -119,31 +119,31 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" CornerRadius="12" Padding="25">
+                <Border Grid.Column="0" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Padding="25">
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="PESÉES DU JOUR" Foreground="{StaticResource MutedTextBrush}" FontSize="13" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding TotalWeighingsToday}" Foreground="White" FontSize="42" FontWeight="Bold" Margin="0,5,0,0"/>
+                        <TextBlock Text="PESÉES DU JOUR" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding TotalWeighingsToday}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="42" FontWeight="Bold" Margin="0,5,0,0"/>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" CornerRadius="12" Padding="25">
+                <Border Grid.Column="2" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Padding="25">
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="TONNAGE DU JOUR (KG)" Foreground="{StaticResource MutedTextBrush}" FontSize="13" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding TotalNetWeightToday}" Foreground="White" FontSize="42" FontWeight="Bold" Margin="0,5,0,0"/>
+                        <TextBlock Text="TONNAGE DU JOUR (KG)" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding TotalNetWeightToday}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="42" FontWeight="Bold" Margin="0,5,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>
         </Grid>
 
         <!-- 3b. Recent Activity Table -->
-        <Border Grid.Row="2" Background="{StaticResource CardBackgroundBrush}" CornerRadius="12" Padding="25">
+        <Border Grid.Row="2" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Padding="25">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 
-                <TextBlock Grid.Row="0" Text="Activité Récente" Foreground="White" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,20"/>
+                <TextBlock Grid.Row="0" Text="Activité Récente" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,20"/>
                 
                 <!-- Modern Web-Style DataGrid -->
                 <DataGrid Grid.Row="1" ItemsSource="{Binding RecentActivities}" AutoGenerateColumns="False" CanUserAddRows="False" 
@@ -153,30 +153,30 @@
                     <DataGrid.Resources>
                         <Style TargetType="DataGridColumnHeader">
                             <Setter Property="Background" Value="Transparent"/>
-                            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
                             <Setter Property="FontSize" Value="13"/>
                             <Setter Property="Padding" Value="15,10,15,15"/>
                             <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                            <Setter Property="BorderBrush" Value="{StaticResource SeparatorBrush}"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}"/>
                         </Style>
                         <Style TargetType="DataGridRow">
                             <Setter Property="Background" Value="Transparent"/>
                             <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                            <Setter Property="BorderBrush" Value="{StaticResource SeparatorBrush}"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}"/>
                             <Setter Property="MinHeight" Value="55"/>
                             <Style.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#1A2840"/> <!-- Subtle hover effect -->
+                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}"/> <!-- Subtle hover effect -->
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{StaticResource FieldBackgroundFocusedBrush}"/>
+                                    <Setter Property="Background" Value="{DynamicResource FieldBackgroundFocusedBrush}"/>
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
                         <Style TargetType="DataGridCell">
                             <Setter Property="Background" Value="Transparent"/>
-                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                             <Setter Property="BorderThickness" Value="0"/>
                             <Setter Property="Padding" Value="15,0"/>
                             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -189,7 +189,7 @@
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="FontWeight" Value="SemiBold"/>
-                                    <Setter Property="Foreground" Value="{StaticResource AccentInfoBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentInfoBrush}"/>
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
@@ -207,14 +207,14 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <Button Content="🖨️" Command="{Binding DataContext.ReprintCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Background="#2B3C5A" BorderThickness="0" Foreground="White" Cursor="Hand" Margin="0,0,8,0" ToolTip="Réimprimer" Width="36" Height="36">
+                                        <Button Content="🖨️" Command="{Binding DataContext.ReprintCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Background="{DynamicResource PanelDarkerBrush}" BorderThickness="0" Foreground="{DynamicResource PrimaryTextBrush}" Cursor="Hand" Margin="0,0,8,0" ToolTip="Réimprimer" Width="36" Height="36">
                                             <Button.Resources>
                                                 <Style TargetType="Border">
                                                     <Setter Property="CornerRadius" Value="18"/>
                                                 </Style>
                                             </Button.Resources>
                                         </Button>
-                                        <Button Content="ℹ️" Command="{Binding DataContext.ViewDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Background="#2B3C5A" BorderThickness="0" Foreground="White" Cursor="Hand" ToolTip="Détails" Width="36" Height="36">
+                                        <Button Content="ℹ️" Command="{Binding DataContext.ViewDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Background="{DynamicResource PanelDarkerBrush}" BorderThickness="0" Foreground="{DynamicResource PrimaryTextBrush}" Cursor="Hand" ToolTip="Détails" Width="36" Height="36">
                                             <Button.Resources>
                                                 <Style TargetType="Border">
                                                     <Setter Property="CornerRadius" Value="18"/>

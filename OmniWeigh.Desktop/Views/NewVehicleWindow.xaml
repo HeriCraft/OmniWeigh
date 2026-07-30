@@ -12,7 +12,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="Ajouter un véhicule" Foreground="White" FontSize="16" FontWeight="Bold" />
+                <TextBlock Text="Ajouter un véhicule" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="16" FontWeight="Bold" />
 
                 <Grid Grid.Row="1" Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
@@ -26,18 +26,18 @@
                         <RowDefinition Height="36" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Type *" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" />
-                    <ComboBox Grid.Row="0" Grid.Column="1" SelectedItem="{Binding SelectedType}" ItemsSource="{Binding VehicleTypes}" Height="28" Background="{StaticResource FieldBackgroundBrush}" Foreground="White" />
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Type *" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="0" Grid.Column="1" SelectedItem="{Binding SelectedType}" ItemsSource="{Binding VehicleTypes}" Height="28" Background="{DynamicResource FieldBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" />
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Immatriculation *" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" />
-                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Registration, UpdateSourceTrigger=PropertyChanged}" Height="28" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" Foreground="White" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Immatriculation *" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Registration, UpdateSourceTrigger=PropertyChanged}" Height="28" Background="{DynamicResource FieldBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" Foreground="{DynamicResource PrimaryTextBrush}" />
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Charge maximale" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" />
-                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaxLoad, UpdateSourceTrigger=PropertyChanged}" Height="28" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" Foreground="White" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Charge maximale" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaxLoad, UpdateSourceTrigger=PropertyChanged}" Height="28" Background="{DynamicResource FieldBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" Foreground="{DynamicResource PrimaryTextBrush}" />
 
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Image" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Image" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
                     <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
-                        <TextBox Text="{Binding ImageSourcePath}" IsReadOnly="True" Width="120" Background="{StaticResource FieldBackgroundBrush}" Foreground="White" />
+                        <TextBox Text="{Binding ImageSourcePath}" IsReadOnly="True" Width="120" Background="{DynamicResource FieldBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" />
                         <Button Content="Parcourir" Width="60" Height="28" Margin="8,0,0,0" Click="Browse_Click" />
                     </StackPanel>
                 </Grid>

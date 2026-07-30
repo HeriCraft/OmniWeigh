@@ -15,10 +15,10 @@ namespace OmniWeigh.Core.Services.DTOs
         public string ClientName { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
         
-        public double GrossWeight { get; set; }
-        public double Tare { get; set; }
-        public double NetWeight { get; set; }
-        public double Quantity { get; set; }
+        public decimal GrossWeight { get; set; }
+        public decimal TareWeight { get; set; }
+        public decimal NetWeight { get; set; }
+        public decimal Quantity { get; set; }
         public UnitType Unit { get; set; }
         
         public string? Observation { get; set; }

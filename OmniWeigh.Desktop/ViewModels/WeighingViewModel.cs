@@ -52,7 +52,7 @@ namespace OmniWeigh.Desktop.ViewModels
 
         public ObservableCollection<OmniWeigh.Core.Models.WeighingHistory> SessionEntries { get; } = new();
 
-        private readonly OmniWeigh.Core.Services.ISettingsService _settingsService;
+        private readonly OmniWeigh.Core.Services.IConfigurationRegistry _registry;
         private readonly OmniWeigh.Core.Services.IHardwareStateProvider _hardwareState;
 
         public WeighingViewModel(
@@ -60,7 +60,7 @@ namespace OmniWeigh.Desktop.ViewModels
             OmniWeigh.Core.Services.IClientService clientService, 
             OmniWeigh.Core.Services.IProductService productService, 
             OmniWeigh.Core.Services.IVehicleService vehicleService, 
-            OmniWeigh.Core.Services.ISettingsService settingsService,
+            OmniWeigh.Core.Services.IConfigurationRegistry registry,
             OmniWeigh.Core.Services.IHardwareStateProvider hardwareState,
             ILogger<WeighingViewModel> logger)
         {
@@ -68,7 +68,7 @@ namespace OmniWeigh.Desktop.ViewModels
             _clientService = clientService ?? throw new ArgumentNullException(nameof(clientService));
             _productService = productService ?? throw new ArgumentNullException(nameof(productService));
             _vehicleService = vehicleService ?? throw new ArgumentNullException(nameof(vehicleService));
-            _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+            _registry = registry ?? throw new ArgumentNullException(nameof(registry));
             _hardwareState = hardwareState ?? throw new ArgumentNullException(nameof(hardwareState));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
@@ -123,14 +123,8 @@ namespace OmniWeigh.Desktop.ViewModels
                 _balanceDriver.WeightReadingReceived += OnWeightReadingReceived;
                 _balanceDriver.ConnectionError += OnConnectionError;
                 
-                var hardwareProfile = new OmniWeigh.Core.Models.HardwareProfile
-                {
-                    ComPort = await _settingsService.GetAppSettingAsync("ComPort", "COM1"),
-                    BaudRate = int.TryParse(await _settingsService.GetAppSettingAsync("BaudRate", "9600"), out int b) ? b : 9600,
-                    DataBits = int.TryParse(await _settingsService.GetAppSettingAsync("DataBits", "8"), out int d) ? d : 8,
-                    Parity = await _settingsService.GetAppSettingAsync("Parity", "None"),
-                    StopBits = await _settingsService.GetAppSettingAsync("StopBits", "One")
-                };
+                await _registry.InitializeAsync();
+                var hardwareProfile = _registry.CurrentHardwareProfile;
 
                 ComPort = hardwareProfile.ComPort;
                 
@@ -236,8 +230,33 @@ namespace OmniWeigh.Desktop.ViewModels
         public bool IsStable { get => _isStable; private set { _isStable = value; OnPropertyChanged(); OnPropertyChanged(nameof(StabilityStatus)); } }
         public string StabilityStatus => IsStable ? "Stable" : "En cours...";
         public double PoidsBrut => CurrentWeight;
-        public double Tare { get; set; } = 0.00;
-        public double PoidsNet => PoidsBrut - Tare;
+
+        private bool _isTareEnabled;
+        public bool IsTareEnabled 
+        { 
+            get => _isTareEnabled; 
+            set 
+            { 
+                _isTareEnabled = value; 
+                OnPropertyChanged(); 
+                if (!value) Tare = 0.00; 
+                OnPropertyChanged(nameof(PoidsNet)); 
+            } 
+        }
+
+        private double _tare = 0.00;
+        public double Tare 
+        { 
+            get => _tare; 
+            set 
+            { 
+                _tare = value; 
+                OnPropertyChanged(); 
+                OnPropertyChanged(nameof(PoidsNet)); 
+            } 
+        }
+        
+        public double PoidsNet => PoidsBrut - (IsTareEnabled ? Tare : 0.00);
 
         public string BalanceModel { get => _balanceModel; set { _balanceModel = value; OnPropertyChanged(); OnPropertyChanged(nameof(ScaleStatusMessage)); } }
         public string ComPort { get => _comPort; set { _comPort = value; OnPropertyChanged(); OnPropertyChanged(nameof(ScaleStatusMessage)); } }
@@ -270,8 +289,9 @@ namespace OmniWeigh.Desktop.ViewModels
         public double Quantity { get => _quantity; set { _quantity = value; OnPropertyChanged(); } }
         public string Observation { get => _observation; set { _observation = value; OnPropertyChanged(); } }
         
-        public bool IsSessionActive { get => _isSessionActive; set { _isSessionActive = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSessionEntries)); } }
+        public bool IsSessionActive { get => _isSessionActive; set { _isSessionActive = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSessionEntries)); OnPropertyChanged(nameof(IsClientSelectionEnabled)); } }
         public bool HasSessionEntries => SessionEntries.Count > 0;
+        public bool IsClientSelectionEnabled => !HasSessionEntries;
 
         public string VehiclePlate { get => _vehiclePlate; set { _vehiclePlate = value; OnPropertyChanged(); } }
 
@@ -373,10 +393,10 @@ namespace OmniWeigh.Desktop.ViewModels
                 SessionId = _currentSessionId,
                 WeighingReference = this.WeighingReference,
                 Unit = Enum.TryParse<OmniWeigh.Core.Models.UnitType>(this.SelectedUnit, out var u) ? u : OmniWeigh.Core.Models.UnitType.PCS,
-                Quantity = this.Quantity,
+                Quantity = (decimal)this.Quantity,
                 Observation = this.Observation,
-                GrossWeight = this.PoidsBrut,
-                Tare = this.Tare,
+                GrossWeight = (decimal)this.PoidsBrut,
+                TareWeight = (decimal)this.Tare,
                 Timestamp = DateTime.Now,
                 ProductId = SelectedProductItem?.Id ?? 1,
                 Product = SelectedProductItem != null ? new OmniWeigh.Core.Models.Product { Id = SelectedProductItem.Id, Name = SelectedProductItem.Name } : null!
@@ -416,10 +436,10 @@ namespace OmniWeigh.Desktop.ViewModels
                     SessionId = _currentSessionId,
                     WeighingReference = this.WeighingReference,
                     Unit = entry.Unit,
-                    Quantity = this.Quantity,
+                    Quantity = (decimal)this.Quantity,
                     Observation = this.Observation,
-                    GrossWeight = this.PoidsBrut,
-                    Tare = this.Tare,
+                    GrossWeight = (decimal)this.PoidsBrut,
+                    TareWeight = (decimal)this.Tare,
                     Timestamp = DateTime.Now,
                     ProductId = SelectedProductItem?.Id ?? 1
                 };
@@ -437,7 +457,7 @@ namespace OmniWeigh.Desktop.ViewModels
                     ProductName = SelectedProductItem?.Name ?? string.Empty,
                     Quantity = entryDb.Quantity,
                     Unit = entryDb.Unit.ToString(),
-                    NetWeight = entryDb.GrossWeight - entryDb.Tare
+                    NetWeight = entryDb.GrossWeight - entryDb.TareWeight
                 };
 
                 // Notify UI to update history
@@ -446,6 +466,7 @@ namespace OmniWeigh.Desktop.ViewModels
 
             SessionEntries.Add(entry);
             OnPropertyChanged(nameof(HasSessionEntries));
+            OnPropertyChanged(nameof(IsClientSelectionEnabled));
         }
 
         private void PromptCompleteSeries()
@@ -485,6 +506,7 @@ namespace OmniWeigh.Desktop.ViewModels
                 GenerateDocumentNumber();
                 WeighingReference = string.Empty;
                 OnPropertyChanged(nameof(HasSessionEntries));
+                OnPropertyChanged(nameof(IsClientSelectionEnabled));
             }
         }
         private void OnWeightReadingReceived(object? sender, WeightReading e)
@@ -563,14 +585,7 @@ namespace OmniWeigh.Desktop.ViewModels
             {
                 await _balanceDriver.DisconnectAsync();
                 
-                var hardwareProfile = new OmniWeigh.Core.Models.HardwareProfile
-                {
-                    ComPort = await _settingsService.GetAppSettingAsync("ComPort", "COM1"),
-                    BaudRate = int.TryParse(await _settingsService.GetAppSettingAsync("BaudRate", "9600"), out int b) ? b : 9600,
-                    DataBits = int.TryParse(await _settingsService.GetAppSettingAsync("DataBits", "8"), out int d) ? d : 8,
-                    Parity = await _settingsService.GetAppSettingAsync("Parity", "None"),
-                    StopBits = await _settingsService.GetAppSettingAsync("StopBits", "One")
-                };
+                var hardwareProfile = _registry.CurrentHardwareProfile;
 
                 await _balanceDriver.ConnectedAsync(hardwareProfile);
                 ScaleStatusMessage = "Connecté !";
@@ -774,6 +789,8 @@ namespace OmniWeigh.Desktop.ViewModels
         public string Name { get; set; } = string.Empty;
         public string ImagePath { get; set; } = string.Empty;
         public System.Windows.Media.ImageSource? Thumbnail { get; set; }
+        
+        public string DisplayText => string.IsNullOrWhiteSpace(Reference) ? Name : $"[{Reference}] {Name}";
     }
     public class VehicleItem
     {

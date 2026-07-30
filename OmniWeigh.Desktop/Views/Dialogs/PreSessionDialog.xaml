@@ -10,7 +10,7 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             
-            <TextBlock Grid.Row="0" Text="Nouvelle Session de Pesée" FontSize="18" FontWeight="Bold" Foreground="White" Margin="0,0,0,10"/>
+            <TextBlock Grid.Row="0" Text="Nouvelle Session de Pesée" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,10"/>
             
             <TextBlock Grid.Row="1" TextWrapping="Wrap" FontSize="14" Foreground="#A0AEC0" LineHeight="20">
                 Vous êtes sur le point de démarrer une session continue. 

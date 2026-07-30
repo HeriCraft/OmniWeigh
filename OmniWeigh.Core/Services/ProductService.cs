@@ -27,7 +27,7 @@ namespace OmniWeigh.Core.Services
             return products.Select(p => new ProductDto
             {
                 Id = p.Id,
-                Reference = $"P-{p.Id:D5}",
+                Reference = string.IsNullOrWhiteSpace(p.ReferenceCode) ? $"P-{p.Id:D5}" : p.ReferenceCode,
                 Name = p.Name,
                 ImageFileName = string.IsNullOrWhiteSpace(p.Barcode) ? null : p.Barcode
             });
@@ -41,6 +41,7 @@ namespace OmniWeigh.Core.Services
             var model = new Product
             {
                 Name = dto.Name,
+                ReferenceCode = string.IsNullOrWhiteSpace(dto.Reference) ? string.Empty : dto.Reference,
                 Barcode = dto.ImageFileName ?? string.Empty
             };
 
@@ -66,10 +67,51 @@ namespace OmniWeigh.Core.Services
             return new ProductDto
             {
                 Id = model.Id,
-                Reference = $"P-{model.Id:D5}",
+                Reference = string.IsNullOrWhiteSpace(model.ReferenceCode) ? $"P-{model.Id:D5}" : model.ReferenceCode,
                 Name = model.Name,
                 ImageFileName = string.IsNullOrWhiteSpace(model.Barcode) ? null : model.Barcode
             };
+        }
+
+        public async Task<ProductDto?> GetByReferenceCodeAsync(string referenceCode)
+        {
+            if (string.IsNullOrWhiteSpace(referenceCode)) return null;
+            
+            using var db = new OmniDbContext();
+            await db.Database.EnsureCreatedAsync();
+
+            var p = await db.Products.AsNoTracking().FirstOrDefaultAsync(x => x.ReferenceCode == referenceCode);
+            if (p == null) return null;
+
+            return new ProductDto
+            {
+                Id = p.Id,
+                Reference = p.ReferenceCode,
+                Name = p.Name,
+                ImageFileName = string.IsNullOrWhiteSpace(p.Barcode) ? null : p.Barcode
+            };
+        }
+
+        public async Task<IEnumerable<ProductDto>> SearchAsync(string query)
+        {
+            using var db = new OmniDbContext();
+            await db.Database.EnsureCreatedAsync();
+
+            if (string.IsNullOrWhiteSpace(query))
+                return await GetAllAsync();
+
+            var q = query.ToLowerInvariant();
+            var products = await db.Products.AsNoTracking()
+                .Where(p => p.Name.ToLower().Contains(q) || p.ReferenceCode.ToLower().Contains(q))
+                .ToListAsync();
+
+            return products.Select(p => new ProductDto
+            {
+                Id = p.Id,
+                Reference = string.IsNullOrWhiteSpace(p.ReferenceCode) ? $"P-{p.Id:D5}" : p.ReferenceCode,
+                Name = p.Name,
+                ImageFileName = string.IsNullOrWhiteSpace(p.Barcode) ? null : p.Barcode
+            });
         }
     }
 }

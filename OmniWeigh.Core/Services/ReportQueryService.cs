@@ -18,6 +18,38 @@ namespace OmniWeigh.Core.Services
             _dbContext = dbContext;
         }
 
+        public IAsyncEnumerable<OmniWeigh.Core.Models.WeighingHistory> GetRawWeighingsAsync(ReportFilter filter)
+        {
+            var query = _dbContext.WeighingHistories
+                .Include(h => h.Product)
+                .Include(h => h.Session)
+                    .ThenInclude(s => s.Document)
+                        .ThenInclude(d => d.Client)
+                .AsNoTracking().AsQueryable();
+
+            if (filter.StartDate.HasValue)
+                query = query.Where(h => h.Timestamp >= filter.StartDate.Value);
+            
+            if (filter.EndDate.HasValue)
+                query = query.Where(h => h.Timestamp <= filter.EndDate.Value);
+
+            if (filter.ClientId.HasValue)
+                query = query.Where(h => h.Session.Document.ClientId == filter.ClientId.Value);
+
+            if (filter.ProductId.HasValue)
+                query = query.Where(h => h.ProductId == filter.ProductId.Value);
+
+            if (!string.IsNullOrWhiteSpace(filter.DocumentType))
+            {
+                if (Enum.TryParse<DocumentType>(filter.DocumentType, out var docType))
+                {
+                    query = query.Where(h => h.Session.Document.Type == docType);
+                }
+            }
+
+            return query.OrderByDescending(h => h.Timestamp).AsAsyncEnumerable();
+        }
+
         public async Task<List<ReportAggregationDto>> GetAggregatedReportAsync(ReportFilter filter)
         {
             var query = _dbContext.WeighingHistories.AsNoTracking().AsQueryable();
@@ -53,9 +85,9 @@ namespace OmniWeigh.Core.Services
                         Unit = g.Key.Unit,
                         TotalPesees = g.Count(),
                         PoidsBrutTotal = g.Sum(x => x.GrossWeight),
-                        TareTotal = g.Sum(x => x.Tare),
-                        PoidsNetTotal = g.Sum(x => x.GrossWeight - x.Tare),
-                        MoyennePoidsNet = g.Average(x => (double?)(x.GrossWeight - x.Tare)) ?? 0
+                        TareTotal = g.Sum(x => x.TareWeight),
+                        PoidsNetTotal = g.Sum(x => x.GrossWeight - x.TareWeight),
+                        MoyennePoidsNet = g.Average(x => (decimal?)(x.GrossWeight - x.TareWeight)) ?? 0m
                     })
                     .ToListAsync();
                 
@@ -72,9 +104,9 @@ namespace OmniWeigh.Core.Services
                         Unit = g.Key.Unit,
                         TotalPesees = g.Count(),
                         PoidsBrutTotal = g.Sum(x => x.GrossWeight),
-                        TareTotal = g.Sum(x => x.Tare),
-                        PoidsNetTotal = g.Sum(x => x.GrossWeight - x.Tare),
-                        MoyennePoidsNet = g.Average(x => (double?)(x.GrossWeight - x.Tare)) ?? 0
+                        TareTotal = g.Sum(x => x.TareWeight),
+                        PoidsNetTotal = g.Sum(x => x.GrossWeight - x.TareWeight),
+                        MoyennePoidsNet = g.Average(x => (decimal?)(x.GrossWeight - x.TareWeight)) ?? 0m
                     })
                     .ToListAsync();
                     

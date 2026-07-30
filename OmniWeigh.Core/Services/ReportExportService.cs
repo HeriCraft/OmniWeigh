@@ -24,6 +24,49 @@ namespace OmniWeigh.Core.Services
             QuestPDF.Settings.License = LicenseType.Community;
         }
 
+        public async Task<byte[]> GenerateCsvReportAsync(ReportFilter filter)
+        {
+            var rawDataStream = _queryService.GetRawWeighingsAsync(filter);
+            
+            using var ms = new MemoryStream();
+            using var writer = new StreamWriter(ms, new UTF8Encoding(true)); // UTF8 with BOM for Excel
+
+            // Headers
+            await writer.WriteLineAsync("Date;Heure;Client;Produit;Document;Reference;Unite;Qte;Poids Brut (kg);Tare (kg);Poids Net (kg);Observation");
+
+            await foreach (var item in rawDataStream)
+            {
+                var date = item.Timestamp.ToString("dd/MM/yyyy");
+                var time = item.Timestamp.ToString("HH:mm:ss");
+                var client = EscapeCsv(item.Session?.Document?.Client?.Name);
+                var product = EscapeCsv(item.Product?.Name);
+                var doc = EscapeCsv(item.Session?.Document?.DocumentNumber);
+                var rf = EscapeCsv(item.WeighingReference);
+                var unit = item.Unit.ToString();
+                var qty = item.Quantity.ToString("F2");
+                var brut = item.GrossWeight.ToString("F2");
+                var tare = item.TareWeight.ToString("F2");
+                var net = (item.GrossWeight - item.TareWeight).ToString("F2");
+                var obs = EscapeCsv(item.Observation);
+
+                await writer.WriteLineAsync($"{date};{time};{client};{product};{doc};{rf};{unit};{qty};{brut};{tare};{net};{obs}");
+            }
+            
+            await writer.FlushAsync();
+            return ms.ToArray();
+        }
+
+        private string EscapeCsv(string? field)
+        {
+            if (string.IsNullOrEmpty(field)) return "";
+            field = field.Replace("\"", "\"\"");
+            if (field.Contains(";") || field.Contains("\"") || field.Contains("\n") || field.Contains("\r"))
+            {
+                return $"\"{field}\"";
+            }
+            return field;
+        }
+
         public async Task<byte[]> GenerateExcelReportAsync(ReportFilter filter)
         {
             var data = await _queryService.GetAggregatedReportAsync(filter);
@@ -172,11 +215,13 @@ namespace OmniWeigh.Core.Services
                 {
                     table.ColumnsDefinition(columns =>
                     {
-                        columns.RelativeColumn(2.5f); // Group (Produit/Client)
-                        columns.RelativeColumn(2.5f); // Client Name
-                        columns.RelativeColumn(1);    // Unit
-                        columns.RelativeColumn(1.2f); // Nb
-                        columns.RelativeColumn(1.8f); // Poids Net
+                        columns.RelativeColumn(2.0f); // Group (Produit/Client)
+                        columns.RelativeColumn(2.0f); // Client Name
+                        columns.RelativeColumn(0.8f); // Unit
+                        columns.RelativeColumn(1.0f); // Nb
+                        columns.RelativeColumn(1.4f); // Poids Brut
+                        columns.RelativeColumn(1.4f); // Tare
+                        columns.RelativeColumn(1.4f); // Poids Net
                     });
 
                     // Header
@@ -188,7 +233,9 @@ namespace OmniWeigh.Core.Services
                         header.Cell().Background(Colors.Blue.Darken3).Padding(5).Text("Nom Client").Style(headerStyle);
                         header.Cell().Background(Colors.Blue.Darken3).Padding(5).AlignCenter().Text("Unité").Style(headerStyle);
                         header.Cell().Background(Colors.Blue.Darken3).Padding(5).AlignRight().Text("Nb Pesées").Style(headerStyle);
-                        header.Cell().Background(Colors.Blue.Darken3).Padding(5).AlignRight().Text("Poids Net Total").Style(headerStyle);
+                        header.Cell().Background(Colors.Blue.Darken3).Padding(5).AlignRight().Text("Poids Brut").Style(headerStyle);
+                        header.Cell().Background(Colors.Blue.Darken3).Padding(5).AlignRight().Text("Tare").Style(headerStyle);
+                        header.Cell().Background(Colors.Blue.Darken3).Padding(5).AlignRight().Text("Poids Net").Style(headerStyle);
                     });
 
                     // Data Rows
@@ -201,6 +248,8 @@ namespace OmniWeigh.Core.Services
                         table.Cell().Background(bgColor).BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(5).Text(item.ClientName).FontSize(10);
                         table.Cell().Background(bgColor).BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(5).AlignCenter().Text(item.Unit.ToString()).FontSize(10);
                         table.Cell().Background(bgColor).BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(5).AlignRight().Text(item.TotalPesees.ToString("#,##0")).FontSize(10);
+                        table.Cell().Background(bgColor).BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(5).AlignRight().Text(item.PoidsBrutTotal.ToString("#,##0.00")).FontSize(10);
+                        table.Cell().Background(bgColor).BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(5).AlignRight().Text(item.TareTotal.ToString("#,##0.00")).FontSize(10);
                         table.Cell().Background(bgColor).BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(5).AlignRight().Text(item.PoidsNetTotal.ToString("#,##0.00")).SemiBold().FontSize(10).FontColor(Colors.Blue.Darken2);
                         
                         isEven = !isEven;
