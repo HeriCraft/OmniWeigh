@@ -20,6 +20,8 @@ namespace OmniWeigh.Core.Services
         public async Task<Company> GetCompanyAsync()
         {
             await _dbContext.Database.EnsureCreatedAsync();
+            await PatchSchemaAsync();
+            
             var company = await _dbContext.Companies.FirstOrDefaultAsync(c => c.Id == 1);
             if (company == null)
             {
@@ -33,6 +35,7 @@ namespace OmniWeigh.Core.Services
         public async Task SaveCompanyAsync(Company company)
         {
             await _dbContext.Database.EnsureCreatedAsync();
+            await PatchSchemaAsync();
             
             // Handle logo copy to local app data folder to prevent broken links
             if (!string.IsNullOrWhiteSpace(company.LogoPath) && File.Exists(company.LogoPath))
@@ -101,6 +104,14 @@ namespace OmniWeigh.Core.Services
             {
                 await SaveAppSettingAsync(kvp.Key, kvp.Value);
             }
+        }
+
+        private async Task PatchSchemaAsync()
+        {
+            try { await _dbContext.Database.ExecuteSqlRawAsync("ALTER TABLE Companies ADD COLUMN LicenseKey TEXT DEFAULT '';"); } catch { }
+            try { await _dbContext.Database.ExecuteSqlRawAsync("ALTER TABLE Companies ADD COLUMN PublicIp TEXT DEFAULT '';"); } catch { }
+            try { await _dbContext.Database.ExecuteSqlRawAsync("ALTER TABLE Companies ADD COLUMN MotherboardSn TEXT DEFAULT '';"); } catch { }
+            try { await _dbContext.Database.ExecuteSqlRawAsync("ALTER TABLE Companies ADD COLUMN CpuId TEXT DEFAULT '';"); } catch { }
         }
     }
 }
