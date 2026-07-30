@@ -25,6 +25,11 @@ namespace OmniWeigh.Core.Drivers
             @"^(ST|US|OL)\s*,\s*(GS|NT)\s*,\s*([+-]?\s*\d*\.?\d+)\s*(kg|lb|g|t)", 
             RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
+        // Fallback robust regex to extract weight from any string that contains a number followed by a unit
+        private static readonly Regex _fallbackRegex = new(
+            @"([+-]?\s*\d+\.?\d*)\s*(kg|lb|g|t)", 
+            RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
         public string BrandName => "Generic / Ohaus";
         public string ModelName => "Standard ASCII Stream";
         public bool IsConnected => _serialPort?.IsOpen ?? false;
@@ -195,12 +200,37 @@ namespace OmniWeigh.Core.Drivers
             }
             else
             {
+                // Try fallback regex for formats like "ASNG/W+  1.00  kg"
+                var fallbackMatch = _fallbackRegex.Match(frame);
+                if (fallbackMatch.Success)
+                {
+                    string valueStr = fallbackMatch.Groups[1].Value.Replace(" ", "");
+                    string unit = fallbackMatch.Groups[2].Value.ToLowerInvariant();
+                    
+                    if (double.TryParse(valueStr, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
+                    {
+                        // Guess stability: assume unstable if it contains "US" or "UN" or "?"
+                        string frameUpper = frame.ToUpperInvariant();
+                        bool isStable = !frameUpper.Contains("US") && !frameUpper.Contains("UN") && !frameUpper.Contains("?");
+                        
+                        var rounded = Math.Round(value, 2);
+                        WeightReceived?.Invoke(this, rounded);
+                        WeightReadingReceived?.Invoke(this, new WeightReading(rounded, unit, isStable, frame));
+                        return; // Successfully parsed
+                    }
+                }
+
                 // Fallback for simple numeric frames just in case
                 if (double.TryParse(frame, out double simpleVal))
                 {
                     var rounded = Math.Round(simpleVal, 2);
                     WeightReceived?.Invoke(this, rounded);
                     WeightReadingReceived?.Invoke(this, new WeightReading(rounded, "kg", true, frame));
+                }
+                else
+                {
+                    // For debugging: expose the unrecognized frame
+                    ConnectionError?.Invoke(this, $"Trame ignorée: {frame}");
                 }
             }
         }

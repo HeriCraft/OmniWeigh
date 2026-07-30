@@ -53,6 +53,7 @@ namespace OmniWeigh.Desktop.ViewModels
         public ObservableCollection<OmniWeigh.Core.Models.WeighingHistory> SessionEntries { get; } = new();
 
         private readonly OmniWeigh.Core.Services.ISettingsService _settingsService;
+        private readonly OmniWeigh.Core.Services.IHardwareStateProvider _hardwareState;
 
         public WeighingViewModel(
             IBalanceDriver balanceDriver, 
@@ -60,6 +61,7 @@ namespace OmniWeigh.Desktop.ViewModels
             OmniWeigh.Core.Services.IProductService productService, 
             OmniWeigh.Core.Services.IVehicleService vehicleService, 
             OmniWeigh.Core.Services.ISettingsService settingsService,
+            OmniWeigh.Core.Services.IHardwareStateProvider hardwareState,
             ILogger<WeighingViewModel> logger)
         {
             _balanceDriver = balanceDriver ?? throw new ArgumentNullException(nameof(balanceDriver));
@@ -67,6 +69,7 @@ namespace OmniWeigh.Desktop.ViewModels
             _productService = productService ?? throw new ArgumentNullException(nameof(productService));
             _vehicleService = vehicleService ?? throw new ArgumentNullException(nameof(vehicleService));
             _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+            _hardwareState = hardwareState ?? throw new ArgumentNullException(nameof(hardwareState));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
             BalanceModel = $"{_balanceDriver.BrandName} {_balanceDriver.ModelName}";
@@ -130,18 +133,18 @@ namespace OmniWeigh.Desktop.ViewModels
                 };
 
                 ComPort = hardwareProfile.ComPort;
-                ComPort = hardwareProfile.ComPort;
+                
+                _hardwareState.StateChanged += OnHardwareStateChanged;
+                
                 try 
                 {
                     await _balanceDriver.ConnectedAsync(hardwareProfile);
-                    ScaleStatusMessage = $"Balance {BalanceModel} sur {ComPort} connectée";
-                    ScaleStatusColor = "#2ECC71";
+                    UpdateHardwareStatus();
                 }
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "Failed to connect to balance driver on {ComPort}. Continuing initialization.", ComPort);
-                    ScaleStatusMessage = "Erreur de connexion (Câble débranché ?)";
-                    ScaleStatusColor = "#E74C3C";
+                    UpdateHardwareStatus();
                 }
 
                 var clients = await _clientService.GetAllAsync().ConfigureAwait(false);
@@ -496,7 +499,7 @@ namespace OmniWeigh.Desktop.ViewModels
                     {
                         CurrentWeight = e.Value;
                         IsStable = e.IsStable;
-                        if (_balanceDriver.IsConnected && ScaleStatusColor != "#2ECC71")
+                        if (_hardwareState.CurrentState.ScaleStatus == OmniWeigh.Core.Services.DeviceStatus.Online && ScaleStatusColor != "#2ECC71")
                         {
                             ScaleStatusMessage = "En Ligne - Réception des données";
                             ScaleStatusColor = "#2ECC71";
@@ -522,6 +525,31 @@ namespace OmniWeigh.Desktop.ViewModels
                 OnPropertyChanged(nameof(ScaleStatusMessage));
                 OnPropertyChanged(nameof(ScaleStatusColor));
             }));
+        }
+
+        private void OnHardwareStateChanged(object? sender, OmniWeigh.Core.Services.HardwareStateChangedEventArgs e)
+        {
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            dispatcher?.BeginInvoke(new Action(() =>
+            {
+                UpdateHardwareStatus();
+            }));
+        }
+
+        private void UpdateHardwareStatus()
+        {
+            if (_hardwareState.CurrentState.ScaleStatus == OmniWeigh.Core.Services.DeviceStatus.Online)
+            {
+                ScaleStatusMessage = $"Balance {BalanceModel} sur {ComPort} connectée";
+                ScaleStatusColor = "#2ECC71";
+            }
+            else
+            {
+                ScaleStatusMessage = "Erreur de connexion (Câble débranché ?)";
+                ScaleStatusColor = "#E74C3C";
+            }
+            OnPropertyChanged(nameof(ScaleStatusMessage));
+            OnPropertyChanged(nameof(ScaleStatusColor));
         }
 
         private async Task ReconnectScaleAsync()
@@ -715,6 +743,7 @@ namespace OmniWeigh.Desktop.ViewModels
             {
                 _balanceDriver.WeightReadingReceived -= OnWeightReadingReceived;
                 _balanceDriver.ConnectionError -= OnConnectionError;
+                _hardwareState.StateChanged -= OnHardwareStateChanged;
             }
             catch { }
         }

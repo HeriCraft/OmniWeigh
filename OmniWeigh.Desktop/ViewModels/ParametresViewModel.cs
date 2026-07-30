@@ -37,7 +37,7 @@ namespace OmniWeigh.Desktop.ViewModels
         private string _companyEmail = string.Empty;
 
         [ObservableProperty]
-        private string _companyLogoPath = string.Empty;
+        private string? _companyLogoPath = null;
 
         public string AppVersion => System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0.0.0";
 
@@ -87,16 +87,9 @@ namespace OmniWeigh.Desktop.ViewModels
         {
             AvailableComPorts.Clear();
             var ports = SerialPort.GetPortNames();
-            if (ports.Length == 0)
+            foreach (var port in ports.Distinct().OrderBy(p => p))
             {
-                AvailableComPorts.Add("COM1");
-            }
-            else
-            {
-                foreach (var port in ports.Distinct().OrderBy(p => p))
-                {
-                    AvailableComPorts.Add(port);
-                }
+                AvailableComPorts.Add(port);
             }
         }
 
@@ -109,14 +102,13 @@ namespace OmniWeigh.Desktop.ViewModels
             CompanyAddress2 = company.Address2;
             CompanyPhone = company.Phone;
             CompanyEmail = company.Email;
-            CompanyLogoPath = company.LogoPath;
+            CompanyLogoPath = string.IsNullOrWhiteSpace(company.LogoPath) ? null : company.LogoPath;
 
             var driver = await _settingsService.GetAppSettingAsync("ScaleDriver", "MockBalanceDriver");
             if (AvailableScaleDrivers.Contains(driver)) SelectedScaleDriver = driver;
 
-            var comPort = await _settingsService.GetAppSettingAsync("ComPort", "COM1");
-            if (!AvailableComPorts.Contains(comPort)) AvailableComPorts.Add(comPort);
-            SelectedComPort = comPort;
+            var comPort = await _settingsService.GetAppSettingAsync("ComPort", "");
+            SelectedComPort = AvailableComPorts.Contains(comPort) ? comPort : (AvailableComPorts.FirstOrDefault() ?? "");
 
             if (int.TryParse(await _settingsService.GetAppSettingAsync("BaudRate", "9600"), out int baudRate))
                 SelectedBaudRate = baudRate;
@@ -156,7 +148,7 @@ namespace OmniWeigh.Desktop.ViewModels
                     Address2 = CompanyAddress2,
                     Phone = CompanyPhone,
                     Email = CompanyEmail,
-                    LogoPath = CompanyLogoPath
+                    LogoPath = CompanyLogoPath ?? string.Empty
                 };
 
                 var appSettings = new Dictionary<string, string>
@@ -172,7 +164,7 @@ namespace OmniWeigh.Desktop.ViewModels
                 
                 // Re-bind logo path in case it was copied to local AppData
                 var updatedCompany = await _settingsService.GetCompanyAsync();
-                CompanyLogoPath = updatedCompany.LogoPath;
+                CompanyLogoPath = string.IsNullOrWhiteSpace(updatedCompany.LogoPath) ? null : updatedCompany.LogoPath;
 
                 var successDialog = new InformationDialog("Paramètres sauvegardés avec succès.", "Succès");
                 successDialog.ShowDialog();
