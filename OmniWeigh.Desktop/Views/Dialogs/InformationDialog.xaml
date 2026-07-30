@@ -12,12 +12,12 @@
             </Grid.RowDefinitions>
             
             <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,15">
-                <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentInfoBrush}" FontSize="24" Margin="0,0,10,0"/>
-                <TextBlock x:Name="TitleText" Text="INFORMATION" Foreground="White" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource AccentInfoBrush}" FontSize="24" Margin="0,0,10,0"/>
+                <TextBlock x:Name="TitleText" Text="INFORMATION" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
             </StackPanel>
 
             <TextBlock x:Name="MessageText" Grid.Row="1" Text="Message" 
-                       Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" FontSize="14" Margin="0,0,0,10" VerticalAlignment="Center"/>
+                       Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" FontSize="14" Margin="0,0,0,10" VerticalAlignment="Center"/>
 
             <Button Grid.Row="2" Content="OK" Click="BtnOk_Click" Width="100" HorizontalAlignment="Right" Style="{DynamicResource PrimaryDialogButton}"/>
         </Grid>

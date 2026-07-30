@@ -13,14 +13,14 @@
             
             <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,15">
                 <TextBlock Text="⚠️" FontSize="24" Margin="0,0,10,0"/>
-                <TextBlock Text="NOUVELLE SESSION DE PESÉE" Foreground="White" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text="NOUVELLE SESSION DE PESÉE" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
             </StackPanel>
 
             <StackPanel Grid.Row="1">
                 <TextBlock Text="Une session de pesée est constituée d'une série d'enregistrements successifs rattachés à un même document." 
-                           Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,10"/>
+                           Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,10"/>
                 <TextBlock Text="Attention : Une fois commencée, une session ne peut être ni mise en pause, ni suspendue, ni interrompue pour quelque raison que ce soit. Elle doit être menée à son terme sans interruption." 
-                           Foreground="{StaticResource AccentWarningBrush}" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold"/>
+                           Foreground="{DynamicResource AccentWarningBrush}" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold"/>
             </StackPanel>
 
             <Grid Grid.Row="2" Margin="0,20,0,0">

@@ -1,0 +1,24 @@
+using System;
+using System.Globalization;
+using System.Windows.Data;
+
+namespace OmniWeigh.Desktop.Converters
+{
+    public class ThemeToBoolConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value == null || parameter == null) return false;
+            return value.ToString() == parameter.ToString();
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value is bool isChecked && isChecked)
+            {
+                return parameter.ToString() ?? "Light";
+            }
+            return Binding.DoNothing;
+        }
+    }
+}

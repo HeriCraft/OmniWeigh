@@ -6,7 +6,7 @@
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="800">
     <Grid>
-        <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="20">
+        <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Padding="20">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -14,7 +14,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="Véhicules" Foreground="White" FontSize="20" FontWeight="Bold" Margin="4" />
+                <TextBlock Grid.Row="0" Text="Véhicules" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="20" FontWeight="Bold" Margin="4" />
 
                 <Grid Grid.Row="1" Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
@@ -26,7 +26,7 @@
                         <!-- placeholder for future search -->
                     </StackPanel>
 
-                    <Button Grid.Column="1" Content="Nouveau véhicule" Width="140" Height="32" HorizontalAlignment="Right" Background="{StaticResource SaveButtonBrush}" Foreground="White" FontWeight="SemiBold" Command="{Binding OpenNewVehicleCommand}" />
+                    <Button Grid.Column="1" Content="Nouveau véhicule" Width="140" Height="32" HorizontalAlignment="Right" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Command="{Binding OpenNewVehicleCommand}" />
                 </Grid>
 
                 <DataGrid Grid.Row="2"
@@ -34,10 +34,10 @@
                           AutoGenerateColumns="False"
                           CanUserAddRows="False"
                           HeadersVisibility="Column"
-                          RowBackground="{StaticResource FieldBackgroundBrush}"
-                          AlternatingRowBackground="{StaticResource CardBackgroundBrush}"
+                          RowBackground="{DynamicResource FieldBackgroundBrush}"
+                          AlternatingRowBackground="{DynamicResource CardBackgroundBrush}"
                           GridLinesVisibility="None"
-                          Foreground="White"
+                          Foreground="{DynamicResource PrimaryTextBrush}"
                           Margin="0,12,0,0"
                           Background="Transparent"
                           ColumnHeaderHeight="38"
@@ -45,11 +45,11 @@
 
                     <DataGrid.Resources>
                         <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="{StaticResource FieldBackgroundBrush}" />
-                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                             <Setter Property="Padding" Value="8,6" />
-                            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
                             <Setter Property="BorderThickness" Value="0,0,0,1" />
                         </Style>
                     </DataGrid.Resources>

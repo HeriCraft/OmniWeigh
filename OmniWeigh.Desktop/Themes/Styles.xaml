@@ -5,7 +5,7 @@
   <!-- Boutons du menu latéral -->
   <Style x:Key="MenuButtonStyle" TargetType="Button">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="{StaticResource MenuForegroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MenuForegroundBrush}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -24,37 +24,37 @@
     </Setter>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource FieldBackgroundBrush}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
       </Trigger>
     </Style.Triggers>
   </Style>
 
   <Style x:Key="ActiveMenuButtonStyle" TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-    <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
 
   <!-- TextBox global dark template -->
   <Style TargetType="TextBox">
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="Padding" Value="8,5" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="CaretBrush" Value="White" />
+    <Setter Property="CaretBrush" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
-          <Border x:Name="border" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4">
+          <Border x:Name="border" Background="{DynamicResource FieldBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4">
             <ScrollViewer x:Name="PART_ContentHost" Focusable="false" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="true">
-              <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource AccentInfoBrush}" />
+              <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource AccentInfoBrush}" />
             </Trigger>
             <Trigger Property="IsFocused" Value="true">
-              <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource AccentInfoBrush}" />
-              <Setter TargetName="border" Property="Background" Value="{StaticResource FieldBackgroundFocusedBrush}" />
+              <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource AccentInfoBrush}" />
+              <Setter TargetName="border" Property="Background" Value="{DynamicResource FieldBackgroundFocusedBrush}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -64,7 +64,7 @@
 
   <!-- ComboBox template adapted to dark theme -->
   <Style TargetType="ComboBox">
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="Padding" Value="8,5" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Template">
@@ -74,14 +74,14 @@
             <ToggleButton Name="ToggleButton" Grid.Column="2" Focusable="false" IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press">
               <ToggleButton.Template>
                 <ControlTemplate TargetType="ToggleButton">
-                  <Border Name="TemplateBorder" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4">
+                  <Border Name="TemplateBorder" Background="{DynamicResource FieldBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4">
                     <Grid HorizontalAlignment="Right" Width="20">
-                      <Path Name="Arrow" Fill="{StaticResource MenuForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0 0 L 4 4 L 8 0 Z" />
+                      <Path Name="Arrow" Fill="{DynamicResource MenuForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0 0 L 4 4 L 8 0 Z" />
                     </Grid>
                   </Border>
                   <ControlTemplate.Triggers>
                     <Trigger Property="IsMouseOver" Value="true">
-                      <Setter TargetName="TemplateBorder" Property="BorderBrush" Value="{StaticResource AccentInfoBrush}" />
+                      <Setter TargetName="TemplateBorder" Property="BorderBrush" Value="{DynamicResource AccentInfoBrush}" />
                     </Trigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -89,11 +89,11 @@
             </ToggleButton>
 
             <ContentPresenter Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="10,3,30,3" VerticalAlignment="Center" HorizontalAlignment="Left" />
-            <TextBox x:Name="PART_EditableTextBox" Background="Transparent" Foreground="{TemplateBinding Foreground}" BorderThickness="0" Margin="10,3,30,3" VerticalAlignment="Center" HorizontalAlignment="Stretch" Visibility="Hidden" IsReadOnly="{TemplateBinding IsReadOnly}" CaretBrush="White" />
+            <TextBox x:Name="PART_EditableTextBox" Background="Transparent" Foreground="{TemplateBinding Foreground}" BorderThickness="0" Margin="10,3,30,3" VerticalAlignment="Center" HorizontalAlignment="Stretch" Visibility="Hidden" IsReadOnly="{TemplateBinding IsReadOnly}" CaretBrush="{DynamicResource PrimaryTextBrush}" />
 
             <Popup Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
               <Grid Name="DropDown" SnapsToDevicePixels="True" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                <Border Name="DropDownBorder" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4" />
+                <Border Name="DropDownBorder" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1" CornerRadius="4" />
                 <ScrollViewer Margin="4,6,4,6" SnapsToDevicePixels="True">
                   <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
                 </ScrollViewer>
@@ -112,15 +112,15 @@
   </Style>
 
   <Style TargetType="ComboBoxItem">
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="8,5" />
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource FieldBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}" />
       </Trigger>
       <Trigger Property="IsSelected" Value="True">
-        <Setter Property="Background" Value="{StaticResource ActiveMenuBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
       </Trigger>
     </Style.Triggers>
@@ -128,8 +128,8 @@
 
   <!-- Dialog Button Styles -->
   <Style x:Key="PrimaryDialogButton" TargetType="Button">
-    <Setter Property="Background" Value="#1C3A6C" />
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Background" Value="{DynamicResource AccentInfoBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="15,8" />
@@ -144,14 +144,14 @@
     </Setter>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="#2B4D8A" />
+        <Setter Property="Opacity" Value="0.8" />
       </Trigger>
     </Style.Triggers>
   </Style>
 
   <Style x:Key="SecondaryDialogButton" TargetType="Button">
-    <Setter Property="Background" Value="#E2E8F0" />
-    <Setter Property="Foreground" Value="#2D3748" />
+    <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="15,8" />
     <Setter Property="Template">

@@ -14,10 +14,10 @@
             <StackPanel Orientation="Horizontal">
                 <!-- Image Container with Fallback -->
                 <Grid Height="30" MinWidth="30" Margin="0,0,10,0">
-                    <TextBlock Text="📦" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" x:Name="FallbackIcon"/>
+                    <TextBlock Text="📦" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" x:Name="FallbackIcon"/>
                     <Image Source="{Binding Thumbnail}" Stretch="Uniform" Height="30" x:Name="ItemImage"/>
                 </Grid>
-                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="White" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold"/>
             </StackPanel>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding ImagePath}" Value="{x:Null}">
@@ -36,10 +36,10 @@
             <StackPanel Orientation="Horizontal">
                 <!-- Image Container with Fallback -->
                 <Grid Height="30" MinWidth="30" Margin="0,0,10,0">
-                    <TextBlock Text="🚛" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" x:Name="FallbackIcon"/>
+                    <TextBlock Text="🚛" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" x:Name="FallbackIcon"/>
                     <Image Source="{Binding Thumbnail}" Stretch="Uniform" Height="30" x:Name="ItemImage"/>
                 </Grid>
-                <TextBlock Text="{Binding Registration}" VerticalAlignment="Center" Foreground="White" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Registration}" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold"/>
             </StackPanel>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding ImagePath}" Value="{x:Null}">
@@ -63,7 +63,7 @@
         </Grid.RowDefinitions>
 
         <!-- TOP BAR: SESSION INFO -->
-        <Border Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="20,15" Margin="0,0,0,15">
+        <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Padding="20,15" Margin="0,0,0,15">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -78,32 +78,32 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="🔴 SESSION EN COURS" Foreground="{StaticResource AccentWarningBrush}" FontSize="14" FontWeight="Bold"/>
+                    <TextBlock Text="🔴 SESSION EN COURS" Foreground="{DynamicResource AccentWarningBrush}" FontSize="14" FontWeight="Bold"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,15,10,0">
-                    <TextBlock Text="Type de document" Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,0,0,5"/>
+                    <TextBlock Text="Type de document" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,5"/>
                     <ComboBox ItemsSource="{Binding DocumentTypes}" SelectedItem="{Binding DocumentType}" Height="32"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="1" Margin="10,15,10,0">
-                    <TextBlock Text="Date" Foreground="#6C829D" FontSize="11" Margin="0,0,0,5"/>
-                    <DatePicker Height="32" BorderThickness="1" BorderBrush="{StaticResource FieldBorderBrush}" Background="{StaticResource FieldBackgroundBrush}" Foreground="Black"/>
+                    <TextBlock Text="Date" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,5"/>
+                    <DatePicker Height="32" BorderThickness="1" BorderBrush="{DynamicResource FieldBorderBrush}" Background="{DynamicResource FieldBackgroundBrush}" Foreground="Black"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="2" Margin="10,15,10,0">
-                    <TextBlock Text="Numéro" Foreground="#6C829D" FontSize="11" Margin="0,0,0,5"/>
-                    <TextBox Text="{Binding DocumentNumber}" IsReadOnly="True" Height="32" Foreground="{StaticResource MutedSecondaryBrush}" FontWeight="Bold"/>
+                    <TextBlock Text="Numéro" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding DocumentNumber}" IsReadOnly="True" Height="32" Foreground="{DynamicResource MutedSecondaryBrush}" FontWeight="Bold"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="3" Margin="10,15,10,0">
-                    <TextBlock Text="Opérateur" Foreground="#6C829D" FontSize="11" Margin="0,0,0,5"/>
+                    <TextBlock Text="Opérateur" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,5"/>
                     <TextBox Text="{Binding OperatorName}" Height="32"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="4" Margin="10,15,0,0">
-                    <TextBlock Text="Heure" Foreground="#6C829D" FontSize="11" Margin="0,0,0,5"/>
-                    <Border Background="#1A2A44" CornerRadius="4" Height="32">
+                    <TextBlock Text="Heure" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,5"/>
+                    <Border Background="{DynamicResource PanelDarkerBrush}" CornerRadius="4" Height="32">
                         <TextBlock Text="{Binding CurrentTime, Mode=OneWay}" Foreground="#00FFCC" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Consolas"/>
                     </Border>
                 </StackPanel>
@@ -111,7 +111,7 @@
         </Border>
 
         <!-- MAIN WEIGHT DISPLAY -->
-        <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="25,15" Margin="0,0,0,15">
+        <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Padding="25,15" Margin="0,0,0,15">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -121,19 +121,19 @@
                 <StackPanel VerticalAlignment="Center">
                     <!-- Status Bar above Weight -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                        <Border Background="#101825" CornerRadius="12" Padding="12,6" Margin="0,0,15,0">
+                        <Border Background="{DynamicResource PanelDarkerBrush}" CornerRadius="12" Padding="12,6" Margin="0,0,15,0">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="10" Height="10" Fill="{Binding ScaleStatusColor}" VerticalAlignment="Center" Margin="0,0,8,0">
                                     <Ellipse.Effect>
                                         <DropShadowEffect Color="{Binding ScaleStatusColor}" BlurRadius="8" ShadowDepth="0"/>
                                     </Ellipse.Effect>
                                 </Ellipse>
-                                <TextBlock Text="{Binding ScaleStatusMessage}" Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding ScaleStatusMessage}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Border>
                         
                         <!-- Reconnect Button (only shows when Error) -->
-                        <Button Command="{Binding ReconnectCommand}" Background="#2B3C5A" Foreground="White" BorderThickness="0" Padding="10,5" Cursor="Hand" VerticalAlignment="Center">
+                        <Button Command="{Binding ReconnectCommand}" Background="{DynamicResource PanelDarkerBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0" Padding="10,5" Cursor="Hand" VerticalAlignment="Center">
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="12"/>
@@ -157,7 +157,7 @@
                     </StackPanel>
 
                     <!-- Digital Weight LCD -->
-                    <Border Background="#0C1521" CornerRadius="12" BorderThickness="2" BorderBrush="#1B2E4A" Padding="25,15" HorizontalAlignment="Left" MinWidth="400">
+                    <Border Background="{DynamicResource PanelDarkerBrush}" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource FieldBorderBrush}" Padding="25,15" HorizontalAlignment="Left" MinWidth="400">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -171,7 +171,7 @@
                                 </TextBlock.Effect>
                             </TextBlock>
                             
-                            <TextBlock Grid.Column="1" Text="kg" Foreground="{StaticResource MutedTextBrush}" FontSize="36" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,20,18"/>
+                            <TextBlock Grid.Column="1" Text="kg" Foreground="{DynamicResource MutedTextBrush}" FontSize="36" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,20,18"/>
                             
                             <!-- Stability Badge ST / US -->
                             <Border Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,25" Padding="10,5" CornerRadius="6">
@@ -204,13 +204,13 @@
                     </Border>
                 </StackPanel>
 
-                <Border Grid.Column="1" Background="{StaticResource FieldBackgroundBrush}" CornerRadius="8" Margin="10" Padding="15" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1">
+                <Border Grid.Column="1" Background="{DynamicResource FieldBackgroundBrush}" CornerRadius="8" Margin="10" Padding="15" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="RÉFÉRENCE PESÉE" Foreground="{StaticResource MutedTextBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                        <TextBlock Text="{Binding WeighingReference}" Foreground="White" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                        <TextBlock Text="RÉFÉRENCE PESÉE" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                        <TextBlock Text="{Binding WeighingReference}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
                         
-                        <TextBlock Text="ENTRÉES ENREGISTRÉES" Foreground="{StaticResource MutedTextBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                        <TextBlock Text="{Binding SessionEntries.Count}" Foreground="{StaticResource AccentWarningBrush}" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="ENTRÉES ENREGISTRÉES" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                        <TextBlock Text="{Binding SessionEntries.Count}" Foreground="{DynamicResource AccentWarningBrush}" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -225,7 +225,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- INFOS -->
-            <Border Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="20,15" Margin="0,0,15,0">
+            <Border Grid.Column="0" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Padding="20,15" Margin="0,0,15,0">
                 <StackPanel>
                     <TextBlock Text="DÉTAILS DE LA PESÉE" Foreground="#3498DB" FontSize="12" FontWeight="Bold" Margin="0,0,0,15"/>
 
@@ -244,37 +244,37 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="Client" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="0" Text="Client" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
                         <Grid Grid.Row="0" Grid.Column="1">
                             <ComboBox SelectedItem="{Binding SelectedClientItem}" ItemsSource="{Binding ClientsList}" DisplayMemberPath="Name" Height="35" IsEnabled="{Binding IsClientSelectionEnabled}"/>
-                            <Border Background="#C01B2E4A" CornerRadius="4" Visibility="{Binding HasSessionEntries, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" Padding="5,2">
+                            <Border Background="{DynamicResource ActiveMenuBackgroundBrush}" CornerRadius="4" Visibility="{Binding HasSessionEntries, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" Padding="5,2">
                                 <ToolTipService.ToolTip>Le client ne peut pas être modifié pendant une session active.</ToolTipService.ToolTip>
                                 <TextBlock Text="🔒 Verrouillé" Foreground="#F39C12" FontSize="11" FontWeight="Bold"/>
                             </Border>
                         </Grid>
 
-                        <TextBlock Grid.Row="1" Text="Produit" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Text="Produit" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
                         <ComboBox Grid.Row="1" Grid.Column="1" SelectedItem="{Binding SelectedProductItem}" ItemsSource="{Binding ProductsList}" DisplayMemberPath="DisplayText" Height="35" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="DisplayText"/>
 
-                        <TextBlock Grid.Row="2" Text="Quantité" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
-                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Quantity}" Height="35" Foreground="White" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}"/>
+                        <TextBlock Grid.Row="2" Text="Quantité" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Quantity}" Height="35" Foreground="{DynamicResource PrimaryTextBrush}" Background="{DynamicResource FieldBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}"/>
 
-                        <TextBlock Grid.Row="3" Text="Unité" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="3" Text="Unité" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
                         <ComboBox Grid.Row="3" Grid.Column="1" SelectedItem="{Binding SelectedUnit}" ItemsSource="{Binding Units}" Height="35"/>
 
-                        <TextBlock Grid.Row="4" Text="Véhicule" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="4" Grid.Column="1" SelectedItem="{Binding SelectedVehicleItem}" ItemsSource="{Binding VehiclesList}" ItemTemplate="{StaticResource VehicleItemTemplate}" Height="35"/>
+                        <TextBlock Grid.Row="4" Text="Véhicule" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="4" Grid.Column="1" SelectedItem="{Binding SelectedVehicleItem}" ItemsSource="{Binding VehiclesList}" ItemTemplate="{DynamicResource VehicleItemTemplate}" Height="35"/>
                         
-                        <TextBlock Grid.Row="5" Text="Tare Manuelle" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="5" Text="Tare Manuelle" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
                         <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ToggleButton IsChecked="{Binding IsTareEnabled}" Content="ON" Width="35" Height="25" Margin="0,0,10,0">
                                 <ToggleButton.Style>
                                     <Style TargetType="ToggleButton">
-                                        <Setter Property="Background" Value="#34495E"/>
-                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="Background" Value="{DynamicResource MutedSecondaryBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                                         <Style.Triggers>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource AccentWarningBrush}"/>
+                                                <Setter Property="Background" Value="{DynamicResource AccentWarningBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="False">
                                                 <Setter Property="Content" Value="OFF"/>
@@ -285,18 +285,18 @@
                             </ToggleButton>
                             <TextBox Text="{Binding Tare, StringFormat='{}{0:F2}', UpdateSourceTrigger=PropertyChanged}" 
                                      Visibility="{Binding IsTareEnabled, Converter={StaticResource BoolToVis}}" 
-                                     Foreground="{StaticResource AccentWarningBrush}" FontSize="15" FontWeight="Bold" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" Width="100" Height="25" Padding="5,0"/>
-                            <TextBlock Text=" kg" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" Margin="5,0,0,0" Visibility="{Binding IsTareEnabled, Converter={StaticResource BoolToVis}}"/>
+                                     Foreground="{DynamicResource AccentWarningBrush}" FontSize="15" FontWeight="Bold" Background="{DynamicResource FieldBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" Width="100" Height="25" Padding="5,0"/>
+                            <TextBlock Text=" kg" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Margin="5,0,0,0" Visibility="{Binding IsTareEnabled, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
 
-                        <TextBlock Grid.Row="6" Text="Observation" Foreground="{StaticResource MenuForegroundBrush}" Margin="0,10,0,0"/>
-                        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Observation}" Height="50" Margin="0,10,0,0" Foreground="White" Background="{StaticResource FieldBackgroundBrush}" BorderBrush="{StaticResource FieldBorderBrush}" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                        <TextBlock Grid.Row="6" Text="Observation" Foreground="{DynamicResource MenuForegroundBrush}" Margin="0,10,0,0"/>
+                        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Observation}" Height="50" Margin="0,10,0,0" Foreground="{DynamicResource PrimaryTextBrush}" Background="{DynamicResource FieldBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
                     </Grid>
                 </StackPanel>
             </Border>
 
             <!-- STATS -->
-            <Border Grid.Column="1" Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="20,15" Margin="0,0,15,0">
+            <Border Grid.Column="1" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Padding="20,15" Margin="0,0,15,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="38"/>
@@ -310,20 +310,20 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Poids Brut" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PoidsBrut, StringFormat='{}{0:F2}'}" Foreground="{StaticResource AccentSuccessBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="0" Text="Poids Brut" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PoidsBrut, StringFormat='{}{0:F2}'}" Foreground="{DynamicResource AccentSuccessBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
 
-                    <TextBlock Grid.Row="1" Text="Tare Appliquée" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Tare, StringFormat='{}{0:F2}'}" Foreground="{StaticResource AccentWarningBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Text="Tare Appliquée" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Tare, StringFormat='{}{0:F2}'}" Foreground="{DynamicResource AccentWarningBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
 
-                    <TextBlock Grid.Row="2" Text="Poids Net" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PoidsNet, StringFormat='{}{0:F2}'}" Foreground="{StaticResource AccentInfoBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="2" Text="Poids Net" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PoidsNet, StringFormat='{}{0:F2}'}" Foreground="{DynamicResource AccentInfoBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
 
-                    <TextBlock Grid.Row="3" Text="Unité Sélectionnée" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedUnit}" Foreground="White" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="3" Text="Unité Sélectionnée" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedUnit}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
 
-                    <TextBlock Grid.Row="4" Text="Stabilité" Foreground="{StaticResource MenuForegroundBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding StabilityStatus}" Foreground="{StaticResource AccentSuccessBrush}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="4" Text="Stabilité" Foreground="{DynamicResource MenuForegroundBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding StabilityStatus}" Foreground="{DynamicResource AccentSuccessBrush}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
@@ -335,9 +335,9 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Button Grid.Row="0" Content="💾 Enregistrer la ligne  &gt;" Command="{Binding EnregistrerCommand}" Background="{StaticResource SaveButtonBrush}" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" BorderThickness="0" Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"/>
+                <Button Grid.Row="0" Content="💾 Enregistrer la ligne  &gt;" Command="{Binding EnregistrerCommand}" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" BorderThickness="0" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}"/>
                 
-                <Button Grid.Row="1" Content="✅ Terminer la série" Command="{Binding TerminerSerieCommand}" Visibility="{Binding HasSessionEntries, Converter={StaticResource BoolToVis}}" Background="{StaticResource AccentWarningBrush}" Foreground="White" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" BorderThickness="0" Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"/>
+                <Button Grid.Row="1" Content="✅ Terminer la série" Command="{Binding TerminerSerieCommand}" Visibility="{Binding HasSessionEntries, Converter={StaticResource BoolToVis}}" Background="{DynamicResource AccentWarningBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" BorderThickness="0" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}"/>
             </Grid>
         </Grid>
 
@@ -345,11 +345,11 @@
         <Grid Grid.Row="3" VerticalAlignment="Bottom" Margin="0,15,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <Ellipse Width="8" Height="8" Fill="{Binding ScaleStatusColor}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <TextBlock Text="{Binding ScaleStatusMessage}" Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,0,20,0"/>
+                <TextBlock Text="{Binding ScaleStatusMessage}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,20,0"/>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <TextBlock Text="{Binding FrameCount, StringFormat='📈 Données reçues : {0} trames'}" Foreground="{StaticResource MutedTextBrush}" FontSize="11"/>
+                <TextBlock Text="{Binding FrameCount, StringFormat='📈 Données reçues : {0} trames'}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11"/>
             </StackPanel>
         </Grid>
     </Grid>

@@ -121,6 +121,27 @@ namespace OmniWeigh.Desktop.ViewModels
                 SelectedDataBits = profile.DataBits;
 
             if (AvailableParities.Contains(profile.Parity)) SelectedParity = profile.Parity;
+
+            var theme = _configRegistry.CurrentTheme;
+            if (theme == "Light" || theme == "Dark")
+            {
+                _selectedTheme = theme;
+                OnPropertyChanged(nameof(SelectedTheme));
+            }
+        }
+
+        private string _selectedTheme = "Light";
+        public string SelectedTheme
+        {
+            get => _selectedTheme;
+            set
+            {
+                if (SetProperty(ref _selectedTheme, value))
+                {
+                    OmniWeigh.Desktop.Services.ThemeManager.ApplyTheme(value);
+                    _ = _configRegistry.UpdateThemeAsync(value);
+                }
+            }
         }
 
         [RelayCommand]
