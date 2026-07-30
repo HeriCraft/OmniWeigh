@@ -20,21 +20,26 @@ namespace OmniWeigh.Desktop.ViewModels
         private readonly IAnalyticsService _analyticsService;
         private readonly IWeighingHistoryQueryService _historyQueryService;
         private readonly IBalanceDriver _balanceDriver;
+        private readonly IHardwareStateProvider _hardwareState;
 
         private readonly DispatcherTimer _clockTimer;
 
         public AccueilViewModel(
             IAnalyticsService analyticsService,
             IWeighingHistoryQueryService historyQueryService,
-            IBalanceDriver balanceDriver)
+            IBalanceDriver balanceDriver,
+            IHardwareStateProvider hardwareState)
         {
             _analyticsService = analyticsService;
             _historyQueryService = historyQueryService;
             _balanceDriver = balanceDriver;
+            _hardwareState = hardwareState;
 
             RecentActivities = new ObservableCollection<WeighingHistoryItemDto>();
             
-            // Subscribe to balance connection events if needed, for simplicity we'll just check status during init
+            // Subscribe to hardware state changes
+            _hardwareState.StateChanged += OnHardwareStateChanged;
+            
             UpdateHardwareStatus();
 
             _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -62,6 +67,14 @@ namespace OmniWeigh.Desktop.ViewModels
             Application.Current?.Dispatcher?.BeginInvoke(new Action(() =>
             {
                 LiveWeight = e.Value.ToString("N0");
+            }), DispatcherPriority.Background);
+        }
+
+        private void OnHardwareStateChanged(object? sender, HardwareStateChangedEventArgs e)
+        {
+            Application.Current?.Dispatcher?.BeginInvoke(new Action(() =>
+            {
+                UpdateHardwareStatus();
             }), DispatcherPriority.Background);
         }
 
@@ -134,8 +147,8 @@ namespace OmniWeigh.Desktop.ViewModels
 
         private void UpdateHardwareStatus()
         {
-            ScaleStatus = _balanceDriver.IsConnected ? "Connectée" : "Déconnectée";
-            ScaleStatusColor = _balanceDriver.IsConnected ? "#2ECC71" : "#E74C3C"; // Green if connected, Red if not
+            ScaleStatus = _hardwareState.CurrentState.ScaleStatus == DeviceStatus.Online ? "Connectée" : "Déconnectée";
+            ScaleStatusColor = _hardwareState.CurrentState.ScaleStatus == DeviceStatus.Online ? "#2ECC71" : "#E74C3C"; // Green if connected, Red if not
             
             try
             {
