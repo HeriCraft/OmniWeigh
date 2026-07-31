@@ -8,5 +8,7 @@ namespace OmniWeigh.Core.Services
     {
         Task<IEnumerable<VehicleDto>> GetAllAsync();
         Task<VehicleDto> AddAsync(VehicleDto dto, string? imageSourcePath = null);
+        Task<VehicleDto> UpdateAsync(VehicleDto dto, string? imageSourcePath = null);
+        Task<bool> DeleteAsync(int id);
     }
 }

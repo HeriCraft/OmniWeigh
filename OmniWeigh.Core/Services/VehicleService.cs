@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,6 +12,15 @@ namespace OmniWeigh.Core.Services
 {
     public class VehicleService : IVehicleService
     {
+        private readonly ISessionContext _sessionContext;
+        private readonly IAuditService _auditService;
+
+        public VehicleService(ISessionContext sessionContext, IAuditService auditService)
+        {
+            _sessionContext = sessionContext;
+            _auditService = auditService;
+        }
+
         public async Task<IEnumerable<VehicleDto>> GetAllAsync()
         {
             using var db = new OmniDbContext();
@@ -83,14 +93,62 @@ namespace OmniWeigh.Core.Services
                 storedFilename = filename;
             }
 
-            return new VehicleDto
+            if (!string.IsNullOrEmpty(model.ImageFile))
             {
-                Id = model.Id,
-                Registration = model.Registration,
-                Type = model.Type,
-                MaxLoad = model.MaxLoad,
-                ImageFileName = storedFilename
-            };
+                dto.ImageFileName = model.ImageFile;
+            }
+
+            await _auditService.LogActionAsync(ActionType.Create, "Vehicles", $"Created vehicle: {dto.Registration}");
+            return dto;
+        }
+
+        public async Task<VehicleDto> UpdateAsync(VehicleDto dto, string? imageSourcePath = null)
+        {
+            if (!_sessionContext.IsAdmin())
+                throw new UnauthorizedAccessException("Only administrators can update vehicles.");
+
+            using var db = new OmniDbContext();
+            var model = await db.Vehicles.FindAsync(dto.Id);
+            if (model == null) throw new Exception("Vehicle not found.");
+
+            model.Registration = dto.Registration;
+            model.Type = dto.Type;
+            
+            if (!string.IsNullOrEmpty(imageSourcePath) && File.Exists(imageSourcePath))
+            {
+                string ext = Path.GetExtension(imageSourcePath);
+                string fileName = $"{Guid.NewGuid()}{ext}";
+                
+                string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string imagesDir = Path.Combine(appData, "OmniWeigh", "Images", "Vehicles");
+                Directory.CreateDirectory(imagesDir);
+
+                string destPath = Path.Combine(imagesDir, fileName);
+                File.Copy(imageSourcePath, destPath, true);
+
+                model.ImageFile = destPath;
+                dto.ImageFileName = destPath;
+            }
+
+            await db.SaveChangesAsync();
+            await _auditService.LogActionAsync(ActionType.Update, "Vehicles", $"Updated vehicle: {dto.Registration}");
+
+            return dto;
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            if (!_sessionContext.IsAdmin())
+                throw new UnauthorizedAccessException("Only administrators can delete vehicles.");
+
+            using var db = new OmniDbContext();
+            var model = await db.Vehicles.FindAsync(id);
+            if (model == null) return false;
+
+            db.Vehicles.Remove(model);
+            await db.SaveChangesAsync();
+            await _auditService.LogActionAsync(ActionType.Delete, "Vehicles", $"Deleted vehicle: {model.Registration}");
+            return true;
         }
     }
 }

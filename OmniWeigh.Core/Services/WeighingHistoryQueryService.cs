@@ -55,6 +55,11 @@ namespace OmniWeigh.Core.Services
                 query = query.Where(h => h.ProductId == filter.ProductId.Value);
             }
 
+            if (filter.UserId.HasValue)
+            {
+                query = query.Where(h => h.UserId == filter.UserId.Value);
+            }
+
             // Text Search (LIKE logic)
             if (!string.IsNullOrWhiteSpace(filter.SearchText))
             {

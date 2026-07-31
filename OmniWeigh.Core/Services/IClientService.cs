@@ -8,5 +8,7 @@ namespace OmniWeigh.Core.Services
     {
         Task<IEnumerable<ClientDto>> GetAllAsync();
         Task<ClientDto> AddAsync(ClientDto client);
+        Task<ClientDto> UpdateAsync(ClientDto client);
+        Task<bool> DeleteAsync(int id);
     }
 }

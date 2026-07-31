@@ -8,6 +8,9 @@ namespace OmniWeigh.Core.Models
         public Guid SessionId { get; set; }
         public virtual WeighingSession Session { get; set; } = null!;
 
+        public int? UserId { get; set; }
+        public virtual User? User { get; set; }
+
         /// <summary>
         /// e.g. PP-xxxxxxxxxxxx
         /// </summary>
