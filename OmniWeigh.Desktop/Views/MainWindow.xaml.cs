@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using CommunityToolkit.Mvvm.Messaging;
 using OmniWeigh.Desktop.Views.Pages;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace OmniWeigh.Desktop.Views
 {
@@ -13,10 +14,18 @@ namespace OmniWeigh.Desktop.Views
         public MainWindow()
         {
             InitializeComponent();
-            // DataContext is set by App DI bootstrap
+            // DataContext is set by App DI bootstrap, but we can resolve ISessionContext to set the default page
+            var session = App.Current.Services.GetRequiredService<OmniWeigh.Core.Services.ISessionContext>();
 
-            // Par défaut afficher la page Accueil (vide). Le contenu principal a été déplacé dans PriseDePoidsView.
-            this.ContentRegion.Content = new AccueilView();
+            if (session.IsSuperAdmin())
+            {
+                this.ContentRegion.Content = new UsersView();
+                // We'd ideally set SelectedMenu = "Utilisateurs" on the VM, but the VM is set after constructor in App.xaml.cs.
+            }
+            else
+            {
+                this.ContentRegion.Content = new AccueilView();
+            }
 
             WeakReferenceMessenger.Default.RegisterAll(this);
         }
@@ -72,28 +81,49 @@ namespace OmniWeigh.Desktop.Views
             this.ContentRegion.Content = new HistoriqueView();
         }
 
-        private void BtnRapports_Click(object sender, RoutedEventArgs e)
-        {
-            this.ContentRegion.Content = new RapportsView();
-        }
-
         private void BtnClients_Click(object sender, RoutedEventArgs e)
         {
             this.ContentRegion.Content = new ClientsView();
         }
+
         private void BtnVehicules_Click(object sender, RoutedEventArgs e)
         {
             this.ContentRegion.Content = new VehiculesView();
         }
-
+        
         private void BtnProduits_Click(object sender, RoutedEventArgs e)
         {
             this.ContentRegion.Content = new ProduitsView();
         }
 
+        private void BtnRapports_Click(object sender, RoutedEventArgs e)
+        {
+            this.ContentRegion.Content = new RapportsView();
+        }
+
         private void BtnParametres_Click(object sender, RoutedEventArgs e)
         {
             this.ContentRegion.Content = new ParametresView();
+        }
+
+        private void BtnUtilisateurs_Click(object sender, RoutedEventArgs e)
+        {
+            ContentRegion.Content = new Pages.UsersView();
+        }
+        
+        private void BtnJournal_Click(object sender, RoutedEventArgs e)
+        {
+            ContentRegion.Content = new Pages.AuditLogView();
+        }
+
+        private void BtnLogout_Click(object sender, RoutedEventArgs e)
+        {
+            var sessionContext = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<OmniWeigh.Core.Services.ISessionContext>(App.Current.Services);
+            sessionContext.Clear();
+
+            Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            this.Close(); // Close main window before showing login window
+            App.Current.StartApplicationFlow();
         }
     }
 

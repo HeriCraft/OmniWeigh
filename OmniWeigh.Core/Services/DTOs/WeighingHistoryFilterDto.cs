@@ -12,6 +12,7 @@ namespace OmniWeigh.Core.Services.DTOs
         
         public int? ClientId { get; set; }
         public int? ProductId { get; set; }
+        public int? UserId { get; set; }
 
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 50;

@@ -23,6 +23,8 @@ namespace OmniWeigh.Core.Models
         /// </summary>
         public string? SignatureBase64 { get; set; }
         
+        public string CreatedBy { get; set; } = string.Empty;
+
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public virtual ICollection<WeighingSession> WeighingSessions { get; set; } = new List<WeighingSession>();

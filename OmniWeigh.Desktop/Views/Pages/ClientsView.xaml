@@ -6,6 +6,11 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="800">
+             
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+    
     <Grid>
         <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Padding="20">
             <Grid>
@@ -32,7 +37,7 @@
                         <Button Content="✖" Command="{Binding ClearClientSearchCommand}" Width="36" Height="32" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <Button Grid.Column="1" Content="Nouveau client" Width="140" Height="32" HorizontalAlignment="Right" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Command="{Binding OpenNewClientCommand}" />
+                    <Button Grid.Column="1" Content="Nouveau client" Width="140" Height="32" HorizontalAlignment="Right" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Command="{Binding OpenNewClientCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" />
                 </Grid>
 
                 <DataGrid Grid.Row="2"
