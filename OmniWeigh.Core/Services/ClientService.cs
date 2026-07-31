@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -11,6 +12,15 @@ namespace OmniWeigh.Core.Services
 {
     public class ClientService : IClientService
     {
+        private readonly ISessionContext _sessionContext;
+        private readonly IAuditService _auditService;
+
+        public ClientService(ISessionContext sessionContext, IAuditService auditService)
+        {
+            _sessionContext = sessionContext;
+            _auditService = auditService;
+        }
+
         public async Task<IEnumerable<ClientDto>> GetAllAsync()
         {
             using var db = new OmniDbContext();
@@ -47,7 +57,41 @@ namespace OmniWeigh.Core.Services
 
             client.Id = model.Id;
             client.Reference = model.Reference;
+            await _auditService.LogActionAsync(ActionType.Create, "Clients", $"Created client: {client.Name}");
             return client;
+        }
+
+        public async Task<ClientDto> UpdateAsync(ClientDto client)
+        {
+            if (!_sessionContext.IsAdmin())
+                throw new UnauthorizedAccessException("Only administrators can update clients.");
+
+            using var db = new OmniDbContext();
+            var model = await db.Clients.FindAsync(client.Id);
+            if (model == null) throw new System.Exception("Client not found.");
+
+            model.Name = client.Name;
+            model.ContactInfo = client.ContactInfo ?? string.Empty;
+            
+            await db.SaveChangesAsync();
+            await _auditService.LogActionAsync(ActionType.Update, "Clients", $"Updated client: {client.Name}");
+            
+            return MapToDto(model);
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            if (!_sessionContext.IsAdmin())
+                throw new UnauthorizedAccessException("Only administrators can delete clients.");
+
+            using var db = new OmniDbContext();
+            var model = await db.Clients.FindAsync(id);
+            if (model == null) return false;
+
+            db.Clients.Remove(model);
+            await db.SaveChangesAsync();
+            await _auditService.LogActionAsync(ActionType.Delete, "Clients", $"Deleted client: {model.Name}");
+            return true;
         }
 
         private static ClientDto MapToDto(Client c)

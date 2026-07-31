@@ -1,4 +1,5 @@
 using System;
+using OmniWeigh.Core.Models;
 using CommunityToolkit.Mvvm.Messaging;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -34,6 +35,7 @@ namespace OmniWeigh.Desktop.ViewModels
         private string _documentType = "Bon de livraison";
         private string _documentNumber = string.Empty;
         private string _operatorName = "ANDRIAM.";
+        private string _driverName = string.Empty;
         private string _reference = string.Empty;
         private string _vehiclePlate = string.Empty;
         private string _selectedMenu = "Accueil";
@@ -54,6 +56,26 @@ namespace OmniWeigh.Desktop.ViewModels
 
         private readonly OmniWeigh.Core.Services.IConfigurationRegistry _registry;
         private readonly OmniWeigh.Core.Services.IHardwareStateProvider _hardwareState;
+        private readonly OmniWeigh.Core.Services.ISessionContext _sessionContext;
+
+        public OmniWeigh.Core.Models.User? CurrentUser => _sessionContext.CurrentUser;
+        private readonly OmniWeigh.Core.Services.IAuditService _auditService;
+
+        // RBAC Visibility Properties
+        public bool IsSuperAdmin => _sessionContext.IsSuperAdmin();
+        public bool IsAdmin => _sessionContext.IsAdmin();
+        
+        public bool IsAccueilVisible => IsSuperAdmin ? false : true;
+        public bool IsPriseDePoidsVisible => IsSuperAdmin ? false : true;
+        public bool IsHistoriqueVisible => IsSuperAdmin ? false : (IsAdmin || _sessionContext.HasPermission("History"));
+        public bool IsClientsVisible => IsSuperAdmin ? false : (IsAdmin || _sessionContext.HasPermission("Clients"));
+        public bool IsVehiculesVisible => IsSuperAdmin ? false : (IsAdmin || _sessionContext.HasPermission("Vehicles"));
+        public bool IsProduitsVisible => IsSuperAdmin ? false : (IsAdmin || _sessionContext.HasPermission("Products"));
+        public bool IsRapportsVisible => IsSuperAdmin ? false : (IsAdmin || _sessionContext.HasPermission("Reports"));
+        public bool IsParametresVisible => IsSuperAdmin ? false : (IsAdmin || _sessionContext.HasPermission("Settings"));
+        
+        public bool IsUtilisateursVisible => IsSuperAdmin || IsAdmin;
+        public bool IsJournalVisible => IsSuperAdmin || IsAdmin;
 
         public WeighingViewModel(
             IBalanceDriver balanceDriver, 
@@ -62,6 +84,8 @@ namespace OmniWeigh.Desktop.ViewModels
             OmniWeigh.Core.Services.IVehicleService vehicleService, 
             OmniWeigh.Core.Services.IConfigurationRegistry registry,
             OmniWeigh.Core.Services.IHardwareStateProvider hardwareState,
+            OmniWeigh.Core.Services.ISessionContext sessionContext,
+            OmniWeigh.Core.Services.IAuditService auditService,
             ILogger<WeighingViewModel> logger)
         {
             _balanceDriver = balanceDriver ?? throw new ArgumentNullException(nameof(balanceDriver));
@@ -70,7 +94,11 @@ namespace OmniWeigh.Desktop.ViewModels
             _vehicleService = vehicleService ?? throw new ArgumentNullException(nameof(vehicleService));
             _registry = registry ?? throw new ArgumentNullException(nameof(registry));
             _hardwareState = hardwareState ?? throw new ArgumentNullException(nameof(hardwareState));
+            _sessionContext = sessionContext ?? throw new ArgumentNullException(nameof(sessionContext));
+            _auditService = auditService ?? throw new ArgumentNullException(nameof(auditService));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+            _operatorName = _sessionContext.CurrentUser?.Username ?? "OPERATEUR";
 
             BalanceModel = $"{_balanceDriver.BrandName} {_balanceDriver.ModelName}";
 
@@ -270,6 +298,7 @@ namespace OmniWeigh.Desktop.ViewModels
 
         public string DocumentNumber { get => _documentNumber; set { _documentNumber = value; OnPropertyChanged(); } }
         public string OperatorName { get => _operatorName; set { _operatorName = value; OnPropertyChanged(); } }
+        public string DriverName { get => _driverName; set { _driverName = value; OnPropertyChanged(); } }
         public string Reference { get => _reference; set { _reference = value; OnPropertyChanged(); } }
         
         public string DocumentType 
@@ -373,6 +402,18 @@ namespace OmniWeigh.Desktop.ViewModels
 
         private async void SaveCurrentWeighingAsync()
         {
+            if (SelectedClientItem == null)
+            {
+                System.Windows.MessageBox.Show("Veuillez sélectionner un client avant d'enregistrer la pesée.", "Client manquant", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                return;
+            }
+
+            if (SelectedProductItem == null)
+            {
+                System.Windows.MessageBox.Show("Veuillez sélectionner un produit avant d'enregistrer la pesée.", "Produit manquant", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                return;
+            }
+
             if (!_isSessionActive)
             {
                 var dialog = new OmniWeigh.Desktop.Views.Dialogs.PreSessionDialog();
@@ -412,10 +453,11 @@ namespace OmniWeigh.Desktop.ViewModels
                     var doc = new OmniWeigh.Core.Models.Document
                     {
                         DocumentNumber = this.DocumentNumber,
-                        Type = Enum.TryParse<OmniWeigh.Core.Models.DocumentType>(this.DocumentType.Replace(" ", ""), true, out var t) ? t : OmniWeigh.Core.Models.DocumentType.BonDeLivraison,
-                        ClientId = SelectedClientItem?.Id ?? 1,
-                        DriverName = OperatorName,
-                        CreatedAt = DateTime.Now
+                        Type = Enum.TryParse<OmniWeigh.Core.Models.DocumentType>(this.DocumentType.Replace(" ", "").Replace("é", "e"), true, out var t) ? t : OmniWeigh.Core.Models.DocumentType.BonDeLivraison,
+                        ClientId = SelectedClientItem.Id,
+                        DriverName = this.DriverName,
+                        CreatedAt = DateTime.Now,
+                        CreatedBy = this.OperatorName
                     };
                     db.Documents.Add(doc);
                     db.SaveChanges();
@@ -441,7 +483,7 @@ namespace OmniWeigh.Desktop.ViewModels
                     GrossWeight = (decimal)this.PoidsBrut,
                     TareWeight = (decimal)this.Tare,
                     Timestamp = DateTime.Now,
-                    ProductId = SelectedProductItem?.Id ?? 1
+                    ProductId = SelectedProductItem.Id
                 };
 
                 db.WeighingHistories.Add(entryDb);
@@ -462,6 +504,8 @@ namespace OmniWeigh.Desktop.ViewModels
 
                 // Notify UI to update history
                 CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new OmniWeigh.Desktop.Messages.WeighingSavedMessage(dto));
+                
+                _ = _auditService.LogActionAsync(ActionType.Create, "Prise de Poids", $"Enregistrement de pesée ({entryDb.WeighingReference}) : {dto.NetWeight} {dto.Unit}", CurrentUser?.Id);
             }
 
             SessionEntries.Add(entry);
@@ -484,6 +528,7 @@ namespace OmniWeigh.Desktop.ViewModels
                     this.DocumentType,
                     this.DocumentNumber,
                     this.OperatorName,
+                    this.DriverName,
                     DateTime.Now,
                     this.SelectedClientItem,
                     this.SelectedVehicleItem,
@@ -494,7 +539,7 @@ namespace OmniWeigh.Desktop.ViewModels
                 if (dialog.SelectedAction == OmniWeigh.Desktop.Views.Dialogs.CompletionActionDialog.ActionChoice.Print ||
                     dialog.SelectedAction == OmniWeigh.Desktop.Views.Dialogs.CompletionActionDialog.ActionChoice.SavePdf)
                 {
-                    var preview = new OmniWeigh.Desktop.Views.Dialogs.PrintPreviewWindow(doc);
+                    var preview = new OmniWeigh.Desktop.Views.Dialogs.PrintPreviewWindow(doc, this.DocumentType);
                     preview.Owner = System.Windows.Application.Current.MainWindow;
                     preview.ShowDialog();
                 }
@@ -649,6 +694,7 @@ namespace OmniWeigh.Desktop.ViewModels
                     };
 
                     ClientsList.Add(added);
+                    _ = _auditService.LogActionAsync(ActionType.Create, "Clients", $"Nouveau client ajouté : {saved.Name}", CurrentUser?.Id);
                 }
                 catch (Exception ex)
                 {
@@ -688,6 +734,7 @@ namespace OmniWeigh.Desktop.ViewModels
                     };
 
                     ProductsList.Add(added);
+                    _ = _auditService.LogActionAsync(ActionType.Create, "Produits", $"Nouveau produit ajouté : {saved.Name}", CurrentUser?.Id);
                 }
                 catch (Exception ex)
                 {
@@ -739,6 +786,8 @@ namespace OmniWeigh.Desktop.ViewModels
                         ImagePath = saved.ImageFileName is not null ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OmniWeigh", "images", saved.ImageFileName) : string.Empty,
                         Thumbnail = CreateLeanThumbnail(saved.ImageFileName)
                     });
+                    
+                    _ = _auditService.LogActionAsync(ActionType.Create, "Véhicules", $"Nouveau véhicule ajouté : {saved.Registration}", CurrentUser?.Id);
                 }
                 catch (Exception ex)
                 {

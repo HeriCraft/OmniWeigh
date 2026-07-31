@@ -177,6 +177,12 @@ namespace OmniWeigh.Core.Drivers
                         }
                     }
                 }
+                else
+                {
+                    // If ReadAsync returns 0, the stream has been closed or reached EOF.
+                    // Throw to break the loop and trigger the reconnection logic.
+                    throw new IOException("Stream was closed by the underlying port (0 bytes read).");
+                }
             }
         }
 

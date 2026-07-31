@@ -5,3 +5,4 @@ OmniWeigh.Core/[Oo]bj/
 OmniWeigh.Desktop/[Bb]in/
 OmniWeigh.Desktop/[Oo]bj/
 installer/
+*.dmp

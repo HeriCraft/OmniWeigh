@@ -21,9 +21,9 @@ namespace OmniWeigh.Core.Services
             _cache = cache;
         }
 
-        public async Task<DailyMetricsDto> GetDailyMetricsAsync()
+        public async Task<DailyMetricsDto> GetDailyMetricsAsync(int? userId = null)
         {
-            const string cacheKey = "DailyMetrics_CacheKey";
+            string cacheKey = $"DailyMetrics_CacheKey_{userId?.ToString() ?? "ALL"}";
             if (_cache.TryGetValue(cacheKey, out DailyMetricsDto? cachedMetrics) && cachedMetrics != null)
             {
                 return cachedMetrics;
@@ -35,6 +35,11 @@ namespace OmniWeigh.Core.Services
             var query = _dbContext.WeighingHistories
                 .AsNoTracking()
                 .Where(w => w.Timestamp >= today && w.Timestamp < tomorrow);
+
+            if (userId.HasValue)
+            {
+                query = query.Where(w => w.UserId == userId.Value);
+            }
 
             var totalWeighings = await query.CountAsync();
             var totalNetWeight = await query.SumAsync(w => w.GrossWeight - w.TareWeight);

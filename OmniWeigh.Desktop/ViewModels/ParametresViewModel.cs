@@ -17,6 +17,8 @@ namespace OmniWeigh.Desktop.ViewModels
     public partial class ParametresViewModel : ObservableObject
     {
         private readonly IConfigurationRegistry _configRegistry;
+        private readonly IAuditService _auditService;
+        private readonly ISessionContext _sessionContext;
 
         [ObservableProperty]
         private string _companyName = string.Empty;
@@ -77,9 +79,11 @@ namespace OmniWeigh.Desktop.ViewModels
         [ObservableProperty]
         private string _selectedParity = "None";
 
-        public ParametresViewModel(IConfigurationRegistry configRegistry)
+        public ParametresViewModel(IConfigurationRegistry configRegistry, IAuditService auditService, ISessionContext sessionContext)
         {
             _configRegistry = configRegistry;
+            _auditService = auditService;
+            _sessionContext = sessionContext;
             RefreshComPorts();
         }
 
@@ -140,6 +144,7 @@ namespace OmniWeigh.Desktop.ViewModels
                 {
                     OmniWeigh.Desktop.Services.ThemeManager.ApplyTheme(value);
                     _ = _configRegistry.UpdateThemeAsync(value);
+                    _ = _auditService.LogActionAsync(ActionType.Update, "Paramètres", $"Changement du thème vers: {value}", _sessionContext.CurrentUser?.Id);
                 }
             }
         }
@@ -193,6 +198,8 @@ namespace OmniWeigh.Desktop.ViewModels
                 {
                     CompanyLogoPath = string.IsNullOrWhiteSpace(updatedCompany.LogoPath) ? null : updatedCompany.LogoPath;
                 }
+
+                _ = _auditService.LogActionAsync(ActionType.Update, "Paramètres", "Mise à jour des paramètres de l'entreprise et du matériel.", _sessionContext.CurrentUser?.Id);
 
                 var successDialog = new InformationDialog("Paramètres sauvegardés avec succès.", "Succès");
                 successDialog.ShowDialog();

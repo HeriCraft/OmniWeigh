@@ -21,6 +21,7 @@ The software is engineered with a strict modular monolithic architecture (**Modu
 * [Rapports & Business Intelligence (BI)](documentations/Rapports_BI_Documentation.md) : Diagramme de flux d'agrégation SQL (Entity Framework), dictionnaire des KPIs de performance, et pipeline d'exportation PDF/Excel.
 * [Tableau de Bord (Accueil)](documentations/Accueil_Documentation.md) : Architecture de l'écran d'accueil, polling du statut matériel (Balance/Imprimante), et pipeline asynchrone des métriques journalières.
 * [Interface Matérielle (RS232 / USB)](documentations/RS232_Hardware_Documentation.md) : Architecture de communication série asynchrone (`GenericAsciiBalanceDriver`), spécifications des trames ASCII continues (ST/US), et guide de dépannage des ports COM.
+* [Sécurité, Authentification & RBAC](documentations/Security_RBAC_Documentation.md) : Matrice des permissions (SUPER_ADMIN, ADMIN, USER), hachage cryptographique, et journalisation inviolable (Audit Logs).
 
 ---
 

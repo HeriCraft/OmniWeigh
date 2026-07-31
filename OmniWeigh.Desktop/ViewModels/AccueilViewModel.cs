@@ -21,6 +21,7 @@ namespace OmniWeigh.Desktop.ViewModels
         private readonly IWeighingHistoryQueryService _historyQueryService;
         private readonly IBalanceDriver _balanceDriver;
         private readonly IHardwareStateProvider _hardwareState;
+        private readonly ISessionContext _sessionContext;
 
         private readonly DispatcherTimer _clockTimer;
 
@@ -28,12 +29,14 @@ namespace OmniWeigh.Desktop.ViewModels
             IAnalyticsService analyticsService,
             IWeighingHistoryQueryService historyQueryService,
             IBalanceDriver balanceDriver,
-            IHardwareStateProvider hardwareState)
+            IHardwareStateProvider hardwareState,
+            ISessionContext sessionContext)
         {
             _analyticsService = analyticsService;
             _historyQueryService = historyQueryService;
             _balanceDriver = balanceDriver;
             _hardwareState = hardwareState;
+            _sessionContext = sessionContext;
 
             RecentActivities = new ObservableCollection<WeighingHistoryItemDto>();
             
@@ -119,7 +122,8 @@ namespace OmniWeigh.Desktop.ViewModels
 
         private async Task LoadDailyMetricsAsync()
         {
-            var metrics = await _analyticsService.GetDailyMetricsAsync();
+            var userId = _sessionContext.CurrentUser?.Id;
+            var metrics = await _analyticsService.GetDailyMetricsAsync(userId);
             TotalWeighingsToday = metrics.TotalWeighingsToday;
             TotalNetWeightToday = metrics.TotalNetWeightToday;
             LastDocumentReference = string.IsNullOrWhiteSpace(metrics.LastDocumentReference) ? "-" : metrics.LastDocumentReference;
@@ -130,7 +134,8 @@ namespace OmniWeigh.Desktop.ViewModels
             var filter = new WeighingHistoryFilterDto
             {
                 Page = 1,
-                PageSize = 10
+                PageSize = 10,
+                UserId = _sessionContext.CurrentUser?.Id
             };
 
             var result = await _historyQueryService.GetHistoryAsync(filter);

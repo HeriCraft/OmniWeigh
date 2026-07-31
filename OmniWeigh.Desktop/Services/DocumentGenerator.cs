@@ -14,6 +14,7 @@ namespace OmniWeigh.Desktop.Services
             string documentType,
             string documentNumber,
             string operatorName,
+            string driverName,
             DateTime sessionDate,
             OmniWeigh.Desktop.ViewModels.ClientItem? client,
             OmniWeigh.Desktop.ViewModels.VehicleItem? vehicle,
@@ -139,9 +140,10 @@ namespace OmniWeigh.Desktop.Services
 
             // Doc Info
             var docInfoSp = new StackPanel { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Right, Width = 180 };
-            var numBorder = new Border { BorderBrush = borderBlue, BorderThickness = new Thickness(1), Padding = new Thickness(5), Margin = new Thickness(0,0,0,10) };
-            numBorder.Child = new TextBlock { Text = $"N° {documentNumber}", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Brushes.Red, TextAlignment = TextAlignment.Center };
-            docInfoSp.Children.Add(numBorder);
+            var docTypeTitle = documentType.ToUpper();
+            var titleBox = new Border { Background = primaryBlue, CornerRadius = new CornerRadius(6), Padding = new Thickness(15,10,15,10), Margin = new Thickness(0,0,0,10) };
+            titleBox.Child = new TextBlock { Text = $"{docTypeTitle} N° {documentNumber}", Foreground = Brushes.White, FontSize = 18, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center };
+            docInfoSp.Children.Add(titleBox);
             docInfoSp.Children.Add(new TextBlock { Text = $"Date      : {sessionDate:dd/MM/yyyy}", FontSize = 10 });
             docInfoSp.Children.Add(new TextBlock { Text = $"Heure    : {sessionDate:HH:mm:ss}", FontSize = 10 });
             docInfoSp.Children.Add(new TextBlock { Text = $"Page      : 1 / 1", FontSize = 10 });
@@ -310,7 +312,7 @@ namespace OmniWeigh.Desktop.Services
             sigGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             
             var sig1 = new TextBlock { Text = "Préparé par\n\n\n\n" + operatorName.ToUpper(), FontSize = 10, TextAlignment = TextAlignment.Center };
-            var sig2 = new TextBlock { Text = "Vérifié par\n\n\n\n....................", FontSize = 10, TextAlignment = TextAlignment.Center };
+            var sig2 = new TextBlock { Text = "Chauffeur\n\n\n\n" + (string.IsNullOrWhiteSpace(driverName) ? "...................." : driverName.ToUpper()), FontSize = 10, TextAlignment = TextAlignment.Center };
             var sig3 = new TextBlock { Text = "Reçu par le client\n\n\n\n........................................", FontSize = 10, TextAlignment = TextAlignment.Center };
             
             Grid.SetColumn(sig1, 0); Grid.SetColumn(sig2, 1); Grid.SetColumn(sig3, 2);

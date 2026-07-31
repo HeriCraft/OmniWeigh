@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,6 +12,15 @@ namespace OmniWeigh.Core.Services
 {
     public class ProductService : IProductService
     {
+        private readonly ISessionContext _sessionContext;
+        private readonly IAuditService _auditService;
+
+        public ProductService(ISessionContext sessionContext, IAuditService auditService)
+        {
+            _sessionContext = sessionContext;
+            _auditService = auditService;
+        }
+
         public async Task<IEnumerable<ProductDto>> GetAllAsync()
         {
             using var db = new OmniDbContext();
@@ -112,6 +122,55 @@ namespace OmniWeigh.Core.Services
                 Name = p.Name,
                 ImageFileName = string.IsNullOrWhiteSpace(p.Barcode) ? null : p.Barcode
             });
+        }
+
+        public async Task<ProductDto> UpdateAsync(ProductDto dto, string? imageSourcePath = null)
+        {
+            if (!_sessionContext.IsAdmin())
+                throw new UnauthorizedAccessException("Only administrators can update products.");
+
+            using var db = new OmniDbContext();
+            var model = await db.Products.FindAsync(dto.Id);
+            if (model == null) throw new Exception("Product not found.");
+
+            model.Name = dto.Name;
+            model.ReferenceCode = string.IsNullOrWhiteSpace(dto.Reference) ? string.Empty : dto.Reference;
+            
+            if (!string.IsNullOrWhiteSpace(imageSourcePath) && File.Exists(imageSourcePath))
+            {
+                var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                var imgFolder = Path.Combine(appData, "OmniWeigh", "images");
+                Directory.CreateDirectory(imgFolder);
+
+                var ext = Path.GetExtension(imageSourcePath).ToLowerInvariant();
+                var storedFilename = $"P-{model.Id:D5}" + ext;
+                var dest = Path.Combine(imgFolder, storedFilename);
+                File.Copy(imageSourcePath, dest, true);
+
+                model.Barcode = storedFilename;
+            }
+
+            await db.SaveChangesAsync();
+            await _auditService.LogActionAsync(ActionType.Update, "Products", $"Updated product: {dto.Name}");
+
+            dto.Reference = string.IsNullOrWhiteSpace(model.ReferenceCode) ? $"P-{model.Id:D5}" : model.ReferenceCode;
+            dto.ImageFileName = string.IsNullOrWhiteSpace(model.Barcode) ? null : model.Barcode;
+            return dto;
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            if (!_sessionContext.IsAdmin())
+                throw new UnauthorizedAccessException("Only administrators can delete products.");
+
+            using var db = new OmniDbContext();
+            var model = await db.Products.FindAsync(id);
+            if (model == null) return false;
+
+            db.Products.Remove(model);
+            await db.SaveChangesAsync();
+            await _auditService.LogActionAsync(ActionType.Delete, "Products", $"Deleted product: {model.Name}");
+            return true;
         }
     }
 }

@@ -19,7 +19,7 @@ namespace OmniWeigh.Desktop
         public new static App Current => (App)Application.Current;
         public IServiceProvider Services => _serviceProvider ?? throw new InvalidOperationException("Services not initialized");
 
-        protected override void OnStartup(StartupEventArgs e)
+        protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
@@ -30,25 +30,58 @@ namespace OmniWeigh.Desktop
 
             SeedDatabaseIfRequired(_serviceProvider);
 
+            // Initialize configuration before setting theme
+            var configRegistry = _serviceProvider.GetRequiredService<IConfigurationRegistry>();
+            
+            await configRegistry.InitializeAsync();
+            OmniWeigh.Desktop.Services.ThemeManager.ApplyTheme(configRegistry.CurrentTheme);
+
+            StartApplicationFlow();
+        }
+
+        public void StartApplicationFlow()
+        {
+            // Prevent application from shutting down when LoginWindow closes
+            Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+            // Show Login Window
+            var authService = _serviceProvider.GetRequiredService<IAuthenticationService>();
+            var loginVm = new LoginViewModel(authService);
+            var loginWindow = new Views.LoginWindow(loginVm);
+            
+            loginWindow.ShowDialog();
+
+            if (!loginVm.IsAuthenticated)
+            {
+                Shutdown();
+                return;
+            }
+
+            // Check if password change is forced
+            var sessionContext = _serviceProvider.GetRequiredService<ISessionContext>();
+            if (sessionContext.CurrentUser?.MustChangePassword == true)
+            {
+                var changeVm = new ChangePasswordViewModel(authService, sessionContext.CurrentUser.Id);
+                var changeWindow = new Views.ChangePasswordWindow(changeVm);
+                changeWindow.ShowDialog();
+
+                if (!changeVm.IsSuccess)
+                {
+                    Shutdown();
+                    return;
+                }
+            }
+
             // Resolve ViewModel and initialize before showing the main window
             var mainWindow = new Views.MainWindow();
             var vm = _serviceProvider.GetRequiredService<WeighingViewModel>();
             mainWindow.DataContext = vm;
 
-            // Initialize configuration before setting theme
-            var configRegistry = _serviceProvider.GetRequiredService<IConfigurationRegistry>();
-            _ = Task.Run(async () =>
-            {
-                await configRegistry.InitializeAsync();
-                Application.Current.Dispatcher.Invoke(() => 
-                {
-                    OmniWeigh.Desktop.Services.ThemeManager.ApplyTheme(configRegistry.CurrentTheme);
-                });
-            });
-
             // Initialize asynchronously but wait to ensure UI populated
             _ = vm.InitializeAsync();
 
+            Application.Current.MainWindow = mainWindow;
+            Application.Current.ShutdownMode = ShutdownMode.OnMainWindowClose;
             mainWindow.Show();
         }
 
@@ -56,43 +89,59 @@ namespace OmniWeigh.Desktop
         {
             try
             {
-                string appDir = AppDomain.CurrentDomain.BaseDirectory;
-                string seedFile = Path.Combine(appDir, "initial_company.json");
-
-                if (File.Exists(seedFile))
+                using (var scope = provider.CreateScope())
                 {
-                    string json = File.ReadAllText(seedFile);
+                    var dbContext = scope.ServiceProvider.GetRequiredService<OmniWeigh.Core.Data.OmniDbContext>();
+                    
+                    // Always ensure database is created with the latest schema (bypassing Migrations for now)
+                    dbContext.Database.EnsureCreated();
 
-                    var options = new JsonSerializerOptions
+                    // Seed SIMEX User if not exists
+                    if (!dbContext.Users.Any(u => u.Username == "SIMEX"))
                     {
-                        PropertyNameCaseInsensitive = true,
-                        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
-                    };
-
-                    var companySeed = JsonSerializer.Deserialize<Company>(json, options);
-
-                    if (companySeed != null)
-                    {
-                        using (var scope = provider.CreateScope())
+                        var hashResult = PasswordHasher.HashPassword("51M3x_SuP3r-@dm1N");
+                        dbContext.Users.Add(new User
                         {
-                            var dbContext = scope.ServiceProvider.GetRequiredService<OmniWeigh.Core.Data.OmniDbContext>();
-                            
-                            dbContext.Database.Migrate();
+                            Username = "SIMEX",
+                            PasswordHash = hashResult.Hash,
+                            Salt = hashResult.Salt,
+                            Role = UserRole.SUPER_ADMIN,
+                            MustChangePassword = false
+                        });
+                        dbContext.SaveChanges();
+                    }
 
+                    string appDir = AppDomain.CurrentDomain.BaseDirectory;
+                    string seedFile = Path.Combine(appDir, "initial_company.json");
+
+                    if (File.Exists(seedFile))
+                    {
+                        string json = File.ReadAllText(seedFile);
+
+                        var options = new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true,
+                            PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+                        };
+
+                        var companySeed = JsonSerializer.Deserialize<Company>(json, options);
+
+                        if (companySeed != null)
+                        {
                             if (!dbContext.Companies.Any())
                             {
                                 dbContext.Companies.Add(companySeed);
                                 dbContext.SaveChanges();
                             }
                         }
-                    }
 
-                    File.Delete(seedFile);
+                        File.Delete(seedFile);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Error seeding company: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Error seeding database: {ex.Message}");
             }
         }
 
@@ -111,6 +160,11 @@ namespace OmniWeigh.Desktop
             services.AddTransient<IReportQueryService, ReportQueryService>();
             services.AddTransient<IReportExportService, ReportExportService>();
             
+            // Authentication & Auditing
+            services.AddSingleton<ISessionContext, SessionContext>();
+            services.AddTransient<IAuditService, AuditService>();
+            services.AddTransient<IAuthenticationService, AuthenticationService>();
+            
             // Configuration & HAL
             services.AddTransient<IConfigurationService, ConfigurationService>();
             services.AddSingleton<IConfigurationRegistry, ConfigurationRegistry>();
@@ -128,6 +182,8 @@ namespace OmniWeigh.Desktop
             services.AddTransient<HistoriqueViewModel>();
             services.AddTransient<OmniWeigh.Desktop.ViewModels.ParametresViewModel>();
             services.AddTransient<OmniWeigh.Desktop.ViewModels.RapportsViewModel>();
+            services.AddTransient<OmniWeigh.Desktop.ViewModels.UsersViewModel>();
+            services.AddTransient<OmniWeigh.Desktop.ViewModels.AuditLogViewModel>();
         }
     }
 }
