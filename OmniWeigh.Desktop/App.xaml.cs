@@ -23,6 +23,9 @@ namespace OmniWeigh.Desktop
         {
             base.OnStartup(e);
 
+            // Prevent early shutdown due to async void yielding before windows are created
+            Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
             var services = new ServiceCollection();
             ConfigureServices(services);
 
@@ -41,9 +44,6 @@ namespace OmniWeigh.Desktop
 
         public void StartApplicationFlow()
         {
-            // Prevent application from shutting down when LoginWindow closes
-            Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-
             // Show Login Window
             var authService = _serviceProvider.GetRequiredService<IAuthenticationService>();
             var loginVm = new LoginViewModel(authService);
@@ -128,11 +128,14 @@ namespace OmniWeigh.Desktop
 
                         if (companySeed != null)
                         {
-                            if (!dbContext.Companies.Any())
+                            var existingCompanies = dbContext.Companies.ToList();
+                            if (existingCompanies.Any())
                             {
-                                dbContext.Companies.Add(companySeed);
-                                dbContext.SaveChanges();
+                                dbContext.Companies.RemoveRange(existingCompanies);
                             }
+                            
+                            dbContext.Companies.Add(companySeed);
+                            dbContext.SaveChanges();
                         }
 
                         File.Delete(seedFile);
