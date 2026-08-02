@@ -97,8 +97,7 @@ namespace OmniWeigh.Desktop.ViewModels
             _sessionContext = sessionContext ?? throw new ArgumentNullException(nameof(sessionContext));
             _auditService = auditService ?? throw new ArgumentNullException(nameof(auditService));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-
-            _operatorName = _sessionContext.CurrentUser?.Username ?? "OPERATEUR";
+            _operatorName = _sessionContext.CurrentUser?.Username ?? Environment.UserName;
 
             BalanceModel = $"{_balanceDriver.BrandName} {_balanceDriver.ModelName}";
 
