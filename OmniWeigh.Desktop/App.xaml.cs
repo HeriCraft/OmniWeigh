@@ -3,7 +3,7 @@ using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OmniWeigh.Core.Services;
-using OmniWeigh.Core.Drivers;
+using OmniWeigh.Contracts.Hardware;
 using OmniWeigh.Desktop.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using System.IO;
@@ -27,6 +27,11 @@ namespace OmniWeigh.Desktop
             Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
             var services = new ServiceCollection();
+            
+            var moduleManager = new OmniWeigh.Core.Extensibility.ModuleManager();
+            services.AddSingleton(moduleManager);
+            moduleManager.DiscoverAndRegisterModules(services);
+            
             ConfigureServices(services);
 
             _serviceProvider = services.BuildServiceProvider();
@@ -74,11 +79,12 @@ namespace OmniWeigh.Desktop
 
             // Resolve ViewModel and initialize before showing the main window
             var mainWindow = new Views.MainWindow();
-            var vm = _serviceProvider.GetRequiredService<WeighingViewModel>();
-            mainWindow.DataContext = vm;
+            var mainVm = _serviceProvider.GetRequiredService<MainViewModel>();
+            mainWindow.DataContext = mainVm;
 
             // Initialize asynchronously but wait to ensure UI populated
-            _ = vm.InitializeAsync();
+            var weighVm = _serviceProvider.GetRequiredService<WeighingViewModel>();
+            _ = weighVm.InitializeAsync();
 
             Application.Current.MainWindow = mainWindow;
             Application.Current.ShutdownMode = ShutdownMode.OnMainWindowClose;
@@ -176,17 +182,19 @@ namespace OmniWeigh.Desktop
             services.AddSingleton<IClientService, ClientService>();
             services.AddSingleton<IProductService, ProductService>();
             services.AddSingleton<IVehicleService, VehicleService>();
-            services.AddSingleton<IBalanceDriver, GenericAsciiBalanceDriver>();
+            // IBalanceDriver is now resolved via IScaleDriverFactory in viewmodels
             services.AddSingleton<ISettingsService, SettingsService>();
 
             // ViewModels
             services.AddSingleton<WeighingViewModel>();
+            services.AddSingleton<MainViewModel>();
             services.AddTransient<OmniWeigh.Desktop.ViewModels.AccueilViewModel>();
             services.AddTransient<HistoriqueViewModel>();
             services.AddTransient<OmniWeigh.Desktop.ViewModels.ParametresViewModel>();
             services.AddTransient<OmniWeigh.Desktop.ViewModels.RapportsViewModel>();
             services.AddTransient<OmniWeigh.Desktop.ViewModels.UsersViewModel>();
             services.AddTransient<OmniWeigh.Desktop.ViewModels.AuditLogViewModel>();
+            services.AddTransient<OmniWeigh.Desktop.ViewModels.ModulesViewModel>();
         }
     }
 }

@@ -1,0 +1,13 @@
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\bin\Debug\net10.0\OmniWeigh.Contracts.deps.json
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\bin\Debug\net10.0\OmniWeigh.Contracts.dll
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\bin\Debug\net10.0\OmniWeigh.Contracts.pdb
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\OmniWeigh.Contracts.csproj.AssemblyReference.cache
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\OmniWeigh.Contracts.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\OmniWeigh.Contracts.AssemblyInfoInputs.cache
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\OmniWeigh.Contracts.AssemblyInfo.cs
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\OmniWeigh.Contracts.csproj.CoreCompileInputs.cache
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\OmniWeigh.Contracts.sourcelink.json
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\OmniWeigh.Contracts.dll
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\refint\OmniWeigh.Contracts.dll
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\OmniWeigh.Contracts.pdb
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\OmniWeigh.Contracts\obj\Debug\net10.0\ref\OmniWeigh.Contracts.dll

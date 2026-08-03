@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:svg="http://sharpvectors.codeplex.com/svgc/"
+             xmlns:pages="clr-namespace:OmniWeigh.Desktop.Views.Pages"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="1000"
              Background="Transparent">
@@ -402,6 +403,11 @@
                             </Border>
                         </StackPanel>
                     </Grid>
+                </TabItem>
+                
+                <!-- Tab: Extensions & Modules -->
+                <TabItem Header="Extensions &amp; Modules">
+                    <pages:ModulesView />
                 </TabItem>
             </TabControl>
         </Border>

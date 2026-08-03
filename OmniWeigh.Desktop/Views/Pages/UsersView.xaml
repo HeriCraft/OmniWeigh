@@ -36,27 +36,8 @@
                 <DataGrid Grid.Row="1" Grid.Column="0"
                           ItemsSource="{Binding Users}"
                           SelectedItem="{Binding SelectedUser}"
-                          AutoGenerateColumns="False"
-                          CanUserAddRows="False"
-                          HeadersVisibility="Column"
-                          RowBackground="{DynamicResource FieldBackgroundBrush}"
-                          AlternatingRowBackground="{DynamicResource CardBackgroundBrush}"
-                          GridLinesVisibility="None"
-                          Foreground="{DynamicResource PrimaryTextBrush}"
                           Margin="0,0,15,0"
-                          Background="Transparent"
-                          ColumnHeaderHeight="38"
                           RowHeight="40">
-                    <DataGrid.Resources>
-                        <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                            <Setter Property="FontWeight" Value="SemiBold" />
-                            <Setter Property="Padding" Value="8,6" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
-                            <Setter Property="BorderThickness" Value="0,0,0,1" />
-                        </Style>
-                    </DataGrid.Resources>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Identifiant" Binding="{Binding Username}" Width="*" />
                         <DataGridTextColumn Header="Rôle" Binding="{Binding Role}" Width="150" />

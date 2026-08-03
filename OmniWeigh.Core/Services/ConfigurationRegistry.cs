@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using OmniWeigh.Core.Models;
+using OmniWeigh.Contracts.Hardware;
 
 namespace OmniWeigh.Core.Services
 {

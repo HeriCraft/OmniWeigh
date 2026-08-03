@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "x6YrjtI2wDU=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\WINDOWS 11\\source\\repos\\OmniWeigh\\OmniWeigh.Driver.Mock\\OmniWeigh.Driver.Mock.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\WINDOWS 11\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.10\\microsoft.extensions.dependencyinjection.abstractions.10.0.10.nupkg.sha512"
+  ],
+  "logs": []
+}

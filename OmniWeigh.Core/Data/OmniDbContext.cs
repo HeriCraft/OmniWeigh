@@ -18,6 +18,7 @@ namespace OmniWeigh.Core.Data
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<Permission> Permissions { get; set; }
         public DbSet<UserPermission> UserPermissions { get; set; }
+        public DbSet<ModuleState> ModuleStates { get; set; }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             // On isole la base de données dans le dossier LocalApplicationData de la machine

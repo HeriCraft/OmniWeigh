@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "Z1mW3t/wIM4=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\WINDOWS 11\\source\\repos\\OmniWeigh\\OmniWeigh.Contracts\\OmniWeigh.Contracts.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\WINDOWS 11\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.10\\microsoft.extensions.dependencyinjection.abstractions.10.0.10.nupkg.sha512"
+  ],
+  "logs": []
+}

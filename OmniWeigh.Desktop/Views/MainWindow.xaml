@@ -40,159 +40,56 @@
                 <TextBlock Text="Pesage • Métrologie • Maintenance" Foreground="{DynamicResource MutedSecondaryBrush}" FontSize="11" Margin="2,5,0,0"/>
             </StackPanel>
 
-            <StackPanel Grid.Row="1" Margin="10,10,10,0">
-                <!-- Menu buttons ordered ascending by label -->
-                <Button Content="🏠   Accueil" Tag="Accueil" Command="{Binding SelectMenuCommand}" CommandParameter="Accueil" Click="BtnAccueil_Click"
-                        Visibility="{Binding IsAccueilVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="Accueil">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Content="👥   Clients" Tag="Clients" Command="{Binding SelectMenuCommand}" CommandParameter="Clients" Click="BtnClients_Click"
-                        Visibility="{Binding IsClientsVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="Clients">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Content="🕒   Historique" Tag="Historique" Command="{Binding SelectMenuCommand}" CommandParameter="Historique" Click="BtnHistorique_Click"
-                        Visibility="{Binding IsHistoriqueVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="Historique">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Content="⚙️   Paramètres" Tag="Parametres" Command="{Binding SelectMenuCommand}" CommandParameter="Parametres" Click="BtnParametres_Click"
-                        Visibility="{Binding IsParametresVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="Parametres">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Content="🚛   Prise de poids" Tag="PriseDePoids" Command="{Binding SelectMenuCommand}" CommandParameter="PriseDePoids" Click="BtnPrisePoids_Click"
-                        Visibility="{Binding IsPriseDePoidsVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="PriseDePoids">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Content="📦   Produits" Tag="Produits" Command="{Binding SelectMenuCommand}" CommandParameter="Produits" Click="BtnProduits_Click"
-                        Visibility="{Binding IsProduitsVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="Produits">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Content="📊   Rapports" Tag="Rapports" Command="{Binding SelectMenuCommand}" CommandParameter="Rapports" Click="BtnRapports_Click"
-                        Visibility="{Binding IsRapportsVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="Rapports">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Content="🚘   Véhicules" Tag="Vehicules" Command="{Binding SelectMenuCommand}" CommandParameter="Vehicules" Click="BtnVehicules_Click"
-                        Visibility="{Binding IsVehiculesVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="Vehicules">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <!-- Menus for SUPER_ADMIN -->
-                <Button Content="👤   Utilisateurs" Tag="Utilisateurs" Command="{Binding SelectMenuCommand}" CommandParameter="Utilisateurs" Click="BtnUtilisateurs_Click"
-                        Visibility="{Binding IsUtilisateursVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="Utilisateurs">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Content="📖   Journal (Audit)" Tag="Journal" Command="{Binding SelectMenuCommand}" CommandParameter="Journal" Click="BtnJournal_Click"
-                        Visibility="{Binding IsJournalVisible, Converter={StaticResource BoolToVis}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedMenu}" Value="Journal">
-                                    <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-            </StackPanel>
+            <ListBox Grid.Row="1" Margin="10,10,10,0" ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedMenuItem}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,0,5" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Button Command="{Binding DataContext.SelectMenuCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}" CornerRadius="8">
+                                                                <Grid>
+                                                                    <Rectangle x:Name="ActiveIndicator" Width="4" Fill="{DynamicResource AccentInfoBrush}" HorizontalAlignment="Left" RadiusX="2" RadiusY="2" Margin="0,8" Visibility="Hidden"/>
+                                                                    <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" Margin="{TemplateBinding Padding}">
+                                                                        <ContentPresenter.Content>
+                                                                            <TextBlock Text="{Binding Title}" />
+                                                                        </ContentPresenter.Content>
+                                                                    </ContentPresenter>
+                                                                </Grid>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                                    <Setter TargetName="ActiveIndicator" Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource ActiveMenuBackgroundBrush}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentInfoBrush}" />
+                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
 
             <Border Grid.Row="2" Margin="15" Padding="15" Background="{DynamicResource PanelDarkerBrush}" CornerRadius="6">
                 <StackPanel>
@@ -200,9 +97,9 @@
                         <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentSuccessBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBlock Text="Connexion" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding StringFormat='Balance : {0}', Path=BalanceModel}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,2"/>
-                    <TextBlock Text="{Binding StringFormat='Port : {0}', Path=ComPort}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,2"/>
-                    <TextBlock Text="{Binding StringFormat='Mode : {0}', Path=OperationMode}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,8"/>
+                    <TextBlock Text="{Binding StringFormat='Balance : {0}', Path=WeighingVM.BalanceModel}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,2"/>
+                    <TextBlock Text="{Binding StringFormat='Port : {0}', Path=WeighingVM.ComPort}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,2"/>
+                    <TextBlock Text="{Binding StringFormat='Mode : {0}', Path=WeighingVM.OperationMode}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,8"/>
 
                     <Separator Background="{DynamicResource SeparatorBrush}" Margin="0,10"/>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -211,14 +108,14 @@
                             <TextBlock Text="{Binding CurrentUser.Role}" Foreground="White" FontSize="10" FontWeight="Bold"/>
                         </Border>
                     </StackPanel>
-                    <Button Content="Déconnexion" Click="BtnLogout_Click" 
+                    <Button Content="Déconnexion" Command="{Binding LogoutCommand}" 
                             Background="Transparent" Foreground="{DynamicResource MutedSecondaryBrush}"
                             BorderThickness="0" HorizontalAlignment="Left" Margin="0,10,0,0" FontSize="12" Cursor="Hand"/>
                 </StackPanel>
             </Border>
         </Grid>
 
-        <ContentControl x:Name="ContentRegion" Grid.Column="1" Margin="20" />
+        <ContentControl x:Name="ContentRegion" Grid.Column="1" Margin="20" Content="{Binding CurrentView}" />
     </Grid>
     <!-- No-op edit: trigger file save -->
 </Window>

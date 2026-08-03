@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using OmniWeigh.Core.Data;
 using OmniWeigh.Core.Models;
+using OmniWeigh.Contracts.Hardware;
 
 namespace OmniWeigh.Core.Services
 {

@@ -8,6 +8,7 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
+using OmniWeigh.Contracts.Hardware;
 using OmniWeigh.Core.Models;
 using OmniWeigh.Core.Services;
 using OmniWeigh.Desktop.Views.Dialogs;

@@ -1,0 +1,15 @@
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\TestLoaderApp.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\TestLoaderApp.AssemblyInfoInputs.cache
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\TestLoaderApp.AssemblyInfo.cs
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\TestLoaderApp.csproj.CoreCompileInputs.cache
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\TestLoaderApp.sourcelink.json
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\bin\Debug\net10.0\TestLoaderApp.exe
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\bin\Debug\net10.0\TestLoaderApp.deps.json
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\bin\Debug\net10.0\TestLoaderApp.runtimeconfig.json
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\bin\Debug\net10.0\TestLoaderApp.dll
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\bin\Debug\net10.0\TestLoaderApp.pdb
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\TestLoaderApp.dll
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\refint\TestLoaderApp.dll
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\TestLoaderApp.pdb
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\TestLoaderApp.genruntimeconfig.cache
+C:\Users\WINDOWS 11\source\repos\OmniWeigh\TestLoaderApp\obj\Debug\net10.0\ref\TestLoaderApp.dll

@@ -8,8 +8,9 @@ using System.Threading.Tasks;
 using System.Windows.Data;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
-using OmniWeigh.Core.Drivers;
+using OmniWeigh.Contracts.Hardware;
 using System.Data;
+using OmniWeigh.Core.Services;
 using OmniWeigh.Core.Services.DTOs;
 
 namespace OmniWeigh.Desktop.ViewModels
@@ -34,6 +35,7 @@ namespace OmniWeigh.Desktop.ViewModels
         // Document info
         private string _documentType = "Bon de livraison";
         private string _documentNumber = string.Empty;
+        private DateTime _documentDate = DateTime.Today;
         private string _operatorName = "ANDRIAM.";
         private string _driverName = string.Empty;
         private string _reference = string.Empty;
@@ -55,7 +57,7 @@ namespace OmniWeigh.Desktop.ViewModels
         public ObservableCollection<OmniWeigh.Core.Models.WeighingHistory> SessionEntries { get; } = new();
 
         private readonly OmniWeigh.Core.Services.IConfigurationRegistry _registry;
-        private readonly OmniWeigh.Core.Services.IHardwareStateProvider _hardwareState;
+        private readonly IHardwareStateProvider _hardwareState;
         private readonly OmniWeigh.Core.Services.ISessionContext _sessionContext;
 
         public OmniWeigh.Core.Models.User? CurrentUser => _sessionContext.CurrentUser;
@@ -78,17 +80,17 @@ namespace OmniWeigh.Desktop.ViewModels
         public bool IsJournalVisible => IsSuperAdmin || IsAdmin;
 
         public WeighingViewModel(
-            IBalanceDriver balanceDriver, 
+            IScaleDriverFactory driverFactory,
             OmniWeigh.Core.Services.IClientService clientService, 
             OmniWeigh.Core.Services.IProductService productService, 
             OmniWeigh.Core.Services.IVehicleService vehicleService, 
             OmniWeigh.Core.Services.IConfigurationRegistry registry,
-            OmniWeigh.Core.Services.IHardwareStateProvider hardwareState,
+            IHardwareStateProvider hardwareState,
             OmniWeigh.Core.Services.ISessionContext sessionContext,
             OmniWeigh.Core.Services.IAuditService auditService,
             ILogger<WeighingViewModel> logger)
         {
-            _balanceDriver = balanceDriver ?? throw new ArgumentNullException(nameof(balanceDriver));
+            _balanceDriver = driverFactory.CreateCurrentDriver();
             _clientService = clientService ?? throw new ArgumentNullException(nameof(clientService));
             _productService = productService ?? throw new ArgumentNullException(nameof(productService));
             _vehicleService = vehicleService ?? throw new ArgumentNullException(nameof(vehicleService));
@@ -305,9 +307,26 @@ namespace OmniWeigh.Desktop.ViewModels
             get => _documentType; 
             set 
             { 
-                _documentType = value; 
-                OnPropertyChanged();
-                GenerateDocumentNumber();
+                if (_documentType != value)
+                {
+                    _documentType = value;
+                    OnPropertyChanged(nameof(DocumentType));
+                    GenerateDocumentNumber();
+                }
+            } 
+        }
+
+        public DateTime DocumentDate 
+        { 
+            get => _documentDate; 
+            set 
+            { 
+                if (_documentDate != value)
+                {
+                    _documentDate = value;
+                    OnPropertyChanged(nameof(DocumentDate));
+                    GenerateDocumentNumber();
+                }
             } 
         }
 
@@ -565,7 +584,7 @@ namespace OmniWeigh.Desktop.ViewModels
                     {
                         CurrentWeight = e.Value;
                         IsStable = e.IsStable;
-                        if (_hardwareState.CurrentState.ScaleStatus == OmniWeigh.Core.Services.DeviceStatus.Online && ScaleStatusColor != "#2ECC71")
+                        if (_hardwareState.CurrentState.ScaleStatus == DeviceStatus.Online && ScaleStatusColor != "#2ECC71")
                         {
                             ScaleStatusMessage = "En Ligne - Réception des données";
                             ScaleStatusColor = "#2ECC71";
@@ -593,7 +612,7 @@ namespace OmniWeigh.Desktop.ViewModels
             }));
         }
 
-        private void OnHardwareStateChanged(object? sender, OmniWeigh.Core.Services.HardwareStateChangedEventArgs e)
+        private void OnHardwareStateChanged(object? sender, HardwareStateChangedEventArgs e)
         {
             var dispatcher = System.Windows.Application.Current?.Dispatcher;
             dispatcher?.BeginInvoke(new Action(() =>
@@ -604,7 +623,7 @@ namespace OmniWeigh.Desktop.ViewModels
 
         private void UpdateHardwareStatus()
         {
-            if (_hardwareState.CurrentState.ScaleStatus == OmniWeigh.Core.Services.DeviceStatus.Online)
+            if (_hardwareState.CurrentState.ScaleStatus == DeviceStatus.Online)
             {
                 ScaleStatusMessage = $"Balance {BalanceModel} sur {ComPort} connectée";
                 ScaleStatusColor = "#2ECC71";
