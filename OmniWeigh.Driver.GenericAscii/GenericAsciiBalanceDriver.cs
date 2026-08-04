@@ -4,10 +4,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using OmniWeigh.Core.Services;
-using OmniWeigh.Core.Models;
+using OmniWeigh.Contracts.Hardware;
 
-namespace OmniWeigh.Core.Drivers
+namespace OmniWeigh.Driver.GenericAscii
 {
     public sealed class GenericAsciiBalanceDriver : IBalanceDriver, IAsyncDisposable
     {
@@ -30,6 +29,7 @@ namespace OmniWeigh.Core.Drivers
             @"([+-]?\s*\d+\.?\d*)\s*(kg|lb|g|t)", 
             RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
+        public string DriverId => "GenericAscii";
         public string BrandName => "Generic / Ohaus";
         public string ModelName => "Standard ASCII Stream";
         public bool IsConnected => _serialPort?.IsOpen ?? false;
@@ -164,17 +164,39 @@ namespace OmniWeigh.Core.Drivers
                     string data = Encoding.ASCII.GetString(buffer, 0, bytesRead);
                     frameBuilder.Append(data);
 
-                    // Process complete frames delimited by NewLine
-                    int newLineIdx;
-                    while ((newLineIdx = frameBuilder.ToString().IndexOf(_serialPort.NewLine)) >= 0)
+                    string content = frameBuilder.ToString();
+                    int rIdx = content.IndexOf('\r');
+                    int nIdx = content.IndexOf('\n');
+                    
+                    while (rIdx >= 0 || nIdx >= 0)
                     {
-                        string frame = frameBuilder.ToString().Substring(0, newLineIdx).Trim();
-                        frameBuilder.Remove(0, newLineIdx + _serialPort.NewLine.Length);
+                        int splitIdx = -1;
+                        int skip = 1;
+                        if (rIdx >= 0 && nIdx == rIdx + 1)
+                        {
+                            splitIdx = rIdx;
+                            skip = 2;
+                        }
+                        else if (rIdx >= 0 && (nIdx == -1 || rIdx < nIdx))
+                        {
+                            splitIdx = rIdx;
+                        }
+                        else
+                        {
+                            splitIdx = nIdx;
+                        }
+
+                        string frame = content.Substring(0, splitIdx).Trim();
+                        frameBuilder.Remove(0, splitIdx + skip);
+                        content = frameBuilder.ToString();
 
                         if (!string.IsNullOrWhiteSpace(frame))
                         {
                             ParseFrame(frame);
                         }
+
+                        rIdx = content.IndexOf('\r');
+                        nIdx = content.IndexOf('\n');
                     }
                 }
                 else
@@ -192,7 +214,7 @@ namespace OmniWeigh.Core.Drivers
             if (match.Success)
             {
                 string stabilityFlag = match.Groups[1].Value.ToUpperInvariant();
-                string valueStr = match.Groups[3].Value.Replace(" ", "");
+                string valueStr = match.Groups[3].Value.Replace(" ", "").Replace(",", ".");
                 string unit = match.Groups[4].Value.ToLowerInvariant();
 
                 if (double.TryParse(valueStr, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
@@ -210,7 +232,7 @@ namespace OmniWeigh.Core.Drivers
                 var fallbackMatch = _fallbackRegex.Match(frame);
                 if (fallbackMatch.Success)
                 {
-                    string valueStr = fallbackMatch.Groups[1].Value.Replace(" ", "");
+                    string valueStr = fallbackMatch.Groups[1].Value.Replace(" ", "").Replace(",", ".");
                     string unit = fallbackMatch.Groups[2].Value.ToLowerInvariant();
                     
                     if (double.TryParse(valueStr, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
@@ -227,7 +249,7 @@ namespace OmniWeigh.Core.Drivers
                 }
 
                 // Fallback for simple numeric frames just in case
-                if (double.TryParse(frame, out double simpleVal))
+                if (double.TryParse(frame.Replace(",", "."), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double simpleVal))
                 {
                     var rounded = Math.Round(simpleVal, 2);
                     WeightReceived?.Invoke(this, rounded);

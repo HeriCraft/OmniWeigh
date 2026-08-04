@@ -1,0 +1,16 @@
+- `[x]` Étape 1 : Préparation de `OmniWeigh.Contracts`
+  - Déplacer `IBalanceDriver` et `WeightReading` vers les contrats.
+  - Déplacer `HardwareProfile` vers les contrats.
+- `[x]` Étape 2 : Création des Plugins de Drivers
+  - Créer le projet `OmniWeigh.Driver.GenericAscii`.
+  - Migrer `GenericAsciiBalanceDriver.cs` et créer `GenericAsciiModule.cs`.
+  - Créer le projet `OmniWeigh.Driver.Mock`.
+  - Migrer `MockBalanceDriver.cs` et créer `MockModule.cs`.
+- `[x]` Étape 3 : Nettoyage du Core
+  - Supprimer les anciens fichiers de drivers de `OmniWeigh.Core`.
+  - Mettre à jour les références et namespaces dans `OmniWeigh.Core` et `OmniWeigh.Desktop`.
+- `[x]` Étape 4 : Injection de Dépendances Dynamique
+  - Modifier `ScaleDriverFactory` (ou `App.xaml.cs`) pour résoudre le driver actif parmi les modules chargés en fonction des paramètres (`HardwareProfile.DriverType`).
+- `[x]` Étape 5 : Compilation et Tests
+  - Recompiler la solution entière.
+  - S'assurer que l'application démarre et que les pesées simulées/réelles fonctionnent comme avant.

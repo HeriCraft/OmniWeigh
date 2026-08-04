@@ -1,4 +1,4 @@
-using OmniWeigh.Core.Drivers;
+using OmniWeigh.Contracts.Hardware;
 
 namespace OmniWeigh.Core.Services
 {

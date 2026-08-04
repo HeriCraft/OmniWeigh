@@ -2,31 +2,32 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Palette: modern light theme -->
-  <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#F0F4F8" />
-  <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="PanelDarkerBrush" Color="#E1E5EA" />
-  <SolidColorBrush x:Key="FieldBackgroundBrush" Color="#F7F9FC" />
-  <SolidColorBrush x:Key="FieldBackgroundFocusedBrush" Color="#EDF2F7" />
-  <SolidColorBrush x:Key="FieldBorderBrush" Color="#CBD5E1" />
-  <SolidColorBrush x:Key="ActiveMenuBackgroundBrush" Color="#E2E8F0" />
-  <SolidColorBrush x:Key="MenuForegroundBrush" Color="#475569" />
-  <SolidColorBrush x:Key="MutedSecondaryBrush" Color="#64748B" />
-  <SolidColorBrush x:Key="MutedTextBrush" Color="#94A3B8" />
-  <SolidColorBrush x:Key="SeparatorBrush" Color="#E2E8F0" />
-  <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1E293B" />
+  <!-- Palette: Soft Premium Light Theme -->
+  <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#F4F6F9" /> <!-- Soft light gray-blue -->
+  <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#FAFBFC" />
+  <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FDFDFE" /> <!-- Soft off-white -->
+  <SolidColorBrush x:Key="PanelDarkerBrush" Color="#E6EAEF" />
+  <SolidColorBrush x:Key="FieldBackgroundBrush" Color="#EDF1F6" />
+  <SolidColorBrush x:Key="FieldBackgroundFocusedBrush" Color="#FAFBFC" />
+  <SolidColorBrush x:Key="FieldBorderBrush" Color="#D1D8E0" />
+  <SolidColorBrush x:Key="ActiveMenuBackgroundBrush" Color="#E5EBF2" />
+  <SolidColorBrush x:Key="MenuForegroundBrush" Color="#596677" />
+  <SolidColorBrush x:Key="MutedSecondaryBrush" Color="#798797" />
+  <SolidColorBrush x:Key="MutedTextBrush" Color="#8C9BAA" />
+  <SolidColorBrush x:Key="SeparatorBrush" Color="#DDE2E8" />
+  <SolidColorBrush x:Key="PrimaryTextBrush" Color="#2C3A4B" /> <!-- Soft dark slate, avoids harsh black -->
 
   <!-- Accents -->
-  <SolidColorBrush x:Key="AccentInfoBrush" Color="#3B82F6" /> <!-- Vivid Blue -->
-  <SolidColorBrush x:Key="AccentSuccessBrush" Color="#10B981" /> <!-- Vivid Green -->
-  <SolidColorBrush x:Key="AccentWarningBrush" Color="#F59E0B" /> <!-- Vivid Amber -->
+  <SolidColorBrush x:Key="AccentInfoBrush" Color="#4A90E2" /> <!-- Soft vivid blue -->
+  <SolidColorBrush x:Key="AccentSuccessBrush" Color="#10B981" />
+  <SolidColorBrush x:Key="AccentWarningBrush" Color="#F59E0B" />
+  <SolidColorBrush x:Key="AccentDangerBrush" Color="#EF4444" />
 
   <!-- Action colors -->
-  <SolidColorBrush x:Key="SaveButtonBrush" Color="#2563EB" />
-  <SolidColorBrush x:Key="PrintButtonBrush" Color="#059669" />
-  <SolidColorBrush x:Key="ResetButtonBrush" Color="#64748B" />
+  <SolidColorBrush x:Key="SaveButtonBrush" Color="#4A90E2" />
+  <SolidColorBrush x:Key="PrintButtonBrush" Color="#10B981" />
+  <SolidColorBrush x:Key="ResetButtonBrush" Color="#94A3B8" />
 
-  <SolidColorBrush x:Key="VersionTextBrush" Color="#94A3B8" />
+  <SolidColorBrush x:Key="VersionTextBrush" Color="#8C9BAA" />
 
 </ResourceDictionary>

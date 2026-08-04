@@ -1,6 +1,6 @@
 using System;
 
-namespace OmniWeigh.Core.Services
+namespace OmniWeigh.Contracts.Hardware
 {
     public interface IHardwareStateProvider
     {

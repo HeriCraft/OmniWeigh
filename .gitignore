@@ -1,8 +1,6 @@
 .vs/
 .vscode/
-OmniWeigh.Core/[Bb]in/
-OmniWeigh.Core/[Oo]bj/
-OmniWeigh.Desktop/[Bb]in/
-OmniWeigh.Desktop/[Oo]bj/
+[Bb]in/
+[Oo]bj/
 installer/
 *.dmp

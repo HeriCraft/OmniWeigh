@@ -1,4 +1,6 @@
-namespace OmniWeigh.Core.Models
+using System;
+
+namespace OmniWeigh.Contracts.Hardware
 {
     public class HardwareProfile
     {

@@ -31,33 +31,13 @@
                         <!-- placeholder for future search -->
                     </StackPanel>
 
-                    <Button Grid.Column="1" Content="Nouveau véhicule" Width="140" Height="32" HorizontalAlignment="Right" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Command="{Binding OpenNewVehicleCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" />
+                    <Button Grid.Column="1" Content="Nouveau véhicule" Width="140" Height="32" HorizontalAlignment="Right" Background="{DynamicResource SaveButtonBrush}" Foreground="White" FontWeight="SemiBold" Command="{Binding OpenNewVehicleCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" />
                 </Grid>
 
                 <DataGrid Grid.Row="2"
                           ItemsSource="{Binding VehiclesList}"
-                          AutoGenerateColumns="False"
-                          CanUserAddRows="False"
-                          HeadersVisibility="Column"
-                          RowBackground="{DynamicResource FieldBackgroundBrush}"
-                          AlternatingRowBackground="{DynamicResource CardBackgroundBrush}"
-                          GridLinesVisibility="None"
-                          Foreground="{DynamicResource PrimaryTextBrush}"
                           Margin="0,12,0,0"
-                          Background="Transparent"
-                          ColumnHeaderHeight="38"
                           RowHeight="100">
-
-                    <DataGrid.Resources>
-                        <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                            <Setter Property="FontWeight" Value="SemiBold" />
-                            <Setter Property="Padding" Value="8,6" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
-                            <Setter Property="BorderThickness" Value="0,0,0,1" />
-                        </Style>
-                    </DataGrid.Resources>
 
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Immatriculation" Binding="{Binding Registration}" Width="200" />

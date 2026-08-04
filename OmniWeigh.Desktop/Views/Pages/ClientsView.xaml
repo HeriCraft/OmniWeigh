@@ -37,33 +37,12 @@
                         <Button Content="✖" Command="{Binding ClearClientSearchCommand}" Width="36" Height="32" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <Button Grid.Column="1" Content="Nouveau client" Width="140" Height="32" HorizontalAlignment="Right" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Command="{Binding OpenNewClientCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" />
+                    <Button Grid.Column="1" Content="Nouveau client" Width="140" Height="32" HorizontalAlignment="Right" Background="{DynamicResource SaveButtonBrush}" Foreground="White" FontWeight="SemiBold" Command="{Binding OpenNewClientCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" />
                 </Grid>
 
                 <DataGrid Grid.Row="2"
                           ItemsSource="{Binding ClientsView}"
-                          AutoGenerateColumns="False"
-                          CanUserAddRows="False"
-                          HeadersVisibility="Column"
-                          RowBackground="{DynamicResource FieldBackgroundBrush}"
-                          AlternatingRowBackground="{DynamicResource CardBackgroundBrush}"
-                          GridLinesVisibility="None"
-                          Foreground="{DynamicResource PrimaryTextBrush}"
-                          Margin="0,12,0,0"
-                          Background="Transparent"
-                          ColumnHeaderHeight="38">
-
-                    <!-- Amélioration visibilité : header sombre + texte blanc semi-gras -->
-                    <DataGrid.Resources>
-                        <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                            <Setter Property="FontWeight" Value="SemiBold" />
-                            <Setter Property="Padding" Value="8,6" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
-                            <Setter Property="BorderThickness" Value="0,0,0,1" />
-                        </Style>
-                    </DataGrid.Resources>
+                          Margin="0,12,0,0">
 
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Référence client" Binding="{Binding Reference}" Width="200" />

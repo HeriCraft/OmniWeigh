@@ -26,7 +26,7 @@
                         <StackPanel>
                             <TextBlock Text="Filtrer par Client" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Margin="0,0,0,10"/>
                             <TextBox Width="180" Height="28" Text="{Binding DataContext.FilterClient, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="5" Background="{DynamicResource FieldBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" />
-                            <Button Content="Appliquer" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="100" Height="28" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0">
+                            <Button Content="Appliquer" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="100" Height="28" Background="{DynamicResource SaveButtonBrush}" Foreground="White" BorderThickness="0">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="4"/>
@@ -59,7 +59,7 @@
                         <StackPanel>
                             <TextBlock Text="Filtrer par Produit" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Margin="0,0,0,10"/>
                             <TextBox Width="180" Height="28" Text="{Binding DataContext.FilterProduct, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="5" Background="{DynamicResource FieldBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" />
-                            <Button Content="Appliquer" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="100" Height="28" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0">
+                            <Button Content="Appliquer" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="100" Height="28" Background="{DynamicResource SaveButtonBrush}" Foreground="White" BorderThickness="0">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="4"/>
@@ -105,7 +105,7 @@
                             <TextBlock Text="Poids Maximum :" FontSize="12" Foreground="#A0A0A0"/>
                             <Slider Minimum="0" Maximum="100000" Value="{Binding DataContext.FilterMaxWeight, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" IsSnapToTickEnabled="True" TickFrequency="100" AutoToolTipPlacement="TopLeft"/>
                             
-                            <Button Content="Appliquer le filtre" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="140" Height="30" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" BorderThickness="0">
+                            <Button Content="Appliquer le filtre" Command="{Binding DataContext.ApplyFiltersCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="140" Height="30" Background="{DynamicResource SaveButtonBrush}" Foreground="White" FontWeight="SemiBold" BorderThickness="0">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="4"/>
@@ -237,7 +237,7 @@
                         <Run Text="{Binding TotalPages}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="Bold"/>
                     </TextBlock>
                     
-                    <Button Content="Suivant &#xE76C;" FontFamily="Segoe UI" Command="{Binding NextPageCommand}" Width="110" Height="34" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0">
+                    <Button Content="Suivant &#xE76C;" FontFamily="Segoe UI" Command="{Binding NextPageCommand}" Width="110" Height="34" Background="{DynamicResource SaveButtonBrush}" Foreground="White" BorderThickness="0">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border Background="{TemplateBinding Background}" CornerRadius="6">

@@ -272,7 +272,7 @@
                             <TextBlock Grid.Row="0" Grid.Column="3" Text="Produit (Optionnel)" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,5"/>
                             <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding ProductsList}" SelectedItem="{Binding SelectedProductFilter}" DisplayMemberPath="Name" Height="35" Margin="0,0,10,0" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Name"/>
 
-                            <Button Grid.Row="1" Grid.Column="4" Command="{Binding RefreshDataCommand}" Content="Actualiser le Dashboard" Background="#333333" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0" Height="35" Padding="15,0" HorizontalAlignment="Left"/>
+                            <Button Grid.Row="1" Grid.Column="4" Command="{Binding RefreshDataCommand}" Content="Actualiser le Dashboard" Background="#333333" Foreground="White" BorderThickness="0" Height="35" Padding="15,0" HorizontalAlignment="Left"/>
                         </Grid>
 
                         <Separator Background="#333333" Margin="0,0,0,30"/>
@@ -281,7 +281,7 @@
                         <TextBlock Text="Génère un fichier Excel (.xlsx) contenant toutes les pesées effectuées dans la période sélectionnée." Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,15"/>
                         
                         <StackPanel Orientation="Horizontal">
-                            <Button Command="{Binding ExportToCsvCommand}" Content="Exporter en CSV" Background="#2980B9" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0" Height="40" Padding="30,0" Margin="0,0,15,0">
+                            <Button Command="{Binding ExportToCsvCommand}" Content="Exporter en CSV" Background="#2980B9" Foreground="White" BorderThickness="0" Height="40" Padding="30,0" Margin="0,0,15,0">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="5"/>
@@ -289,7 +289,7 @@
                                 </Button.Resources>
                             </Button>
 
-                            <Button Command="{Binding ExportToExcelCommand}" Content="Exporter en Excel" Background="#1D6F42" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0" Height="40" Padding="30,0" Margin="0,0,15,0">
+                            <Button Command="{Binding ExportToExcelCommand}" Content="Exporter en Excel" Background="#1D6F42" Foreground="White" BorderThickness="0" Height="40" Padding="30,0" Margin="0,0,15,0">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="5"/>
@@ -297,7 +297,7 @@
                                 </Button.Resources>
                             </Button>
 
-                            <Button Command="{Binding ExportToPdfCommand}" Content="Rapport Synthétique (PDF)" Background="#C0392B" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0" Height="40" Padding="30,0">
+                            <Button Command="{Binding ExportToPdfCommand}" Content="Rapport Synthétique (PDF)" Background="#C0392B" Foreground="White" BorderThickness="0" Height="40" Padding="30,0">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="5"/>

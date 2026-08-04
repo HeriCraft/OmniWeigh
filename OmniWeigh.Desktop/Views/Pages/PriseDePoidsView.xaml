@@ -88,7 +88,7 @@
 
                 <StackPanel Grid.Row="1" Grid.Column="1" Margin="10,15,10,0">
                     <TextBlock Text="Date" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,5"/>
-                    <DatePicker Height="32" BorderThickness="1" BorderBrush="{DynamicResource FieldBorderBrush}" Background="{DynamicResource FieldBackgroundBrush}" Foreground="Black"/>
+                    <DatePicker SelectedDate="{Binding DocumentDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Height="32" BorderThickness="1" BorderBrush="{DynamicResource FieldBorderBrush}" Background="{DynamicResource FieldBackgroundBrush}" Foreground="Black"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="2" Margin="10,15,10,0">
@@ -345,7 +345,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Button Grid.Row="0" Content="💾 Enregistrer la ligne  &gt;" Command="{Binding EnregistrerCommand}" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" BorderThickness="0" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}"/>
+                <Button Grid.Row="0" Content="💾 Enregistrer la ligne  &gt;" Command="{Binding EnregistrerCommand}" Background="{DynamicResource SaveButtonBrush}" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" BorderThickness="0" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}"/>
                 
                 <Button Grid.Row="1" Content="✅ Terminer la série" Command="{Binding TerminerSerieCommand}" Visibility="{Binding HasSessionEntries, Converter={StaticResource BoolToVis}}" Background="{DynamicResource AccentWarningBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" BorderThickness="0" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}"/>
             </Grid>

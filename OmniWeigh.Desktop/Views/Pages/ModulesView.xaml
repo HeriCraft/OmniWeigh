@@ -1,0 +1,101 @@
+<UserControl x:Class="OmniWeigh.Desktop.Views.Pages.ModulesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:conv="clr-namespace:OmniWeigh.Desktop.Converters"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+             
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisConverter"/>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Modules &amp; Extensions (Plugins)" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,5"/>
+                <TextBlock Text="Gérez les extensions chargées dynamiquement au démarrage." Foreground="{DynamicResource MutedTextBrush}" FontSize="14"/>
+            </StackPanel>
+            
+            <Button Grid.Column="1" Content="Installer un module (.dll)" Command="{Binding InstallModuleCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" Background="{DynamicResource AccentInfoBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0" Padding="15,8" FontSize="14" FontWeight="SemiBold" Cursor="Hand" VerticalAlignment="Center">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="6"/>
+                    </Style>
+                </Button.Resources>
+            </Button>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Modules}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="{Binding Version, StringFormat=' (v{0})'}" Foreground="{DynamicResource MutedSecondaryBrush}" FontSize="14" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"/>
+                                    
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <TextBlock Text="Chargé en mémoire : " Foreground="{DynamicResource MutedTextBrush}" FontSize="12"/>
+                                        <TextBlock Text="OUI" Foreground="{DynamicResource AccentSuccessBrush}" FontSize="12" FontWeight="Bold" Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="NON" Foreground="{DynamicResource AccentDangerBrush}" FontSize="12" FontWeight="Bold" Visibility="{Binding IsLoaded, Converter={StaticResource InverseBoolToVisConverter}}"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                                    <TextBlock Text="Activer l'extension" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12" Margin="0,0,0,5" HorizontalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding IsEnabled}" Command="{Binding DataContext.ToggleModuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" HorizontalAlignment="Center">
+                                        <ToggleButton.Style>
+                                            <Style TargetType="ToggleButton">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ToggleButton">
+                                                            <Border Width="50" Height="26" CornerRadius="13" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource FieldBorderBrush}" BorderThickness="1">
+                                                                <Ellipse x:Name="Dot" Width="20" Height="20" Fill="White" HorizontalAlignment="Left" Margin="2,0"/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsChecked" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource AccentSuccessBrush}"/>
+                                                                    <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/>
+                                                                </Trigger>
+                                                                <Trigger Property="IsChecked" Value="False">
+                                                                    <Setter Property="Background" Value="{DynamicResource FieldBackgroundBrush}"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ToggleButton.Style>
+                                    </ToggleButton>
+                                    
+                                    <TextBlock Text="Redémarrage requis pour appliquer." Foreground="{DynamicResource AccentWarningBrush}" FontSize="10" Margin="0,5,0,0" 
+                                               Visibility="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}, Converter={StaticResource InverseBoolToVisConverter}}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

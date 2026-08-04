@@ -1,8 +1,11 @@
+using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using CommunityToolkit.Mvvm.Messaging;
 using OmniWeigh.Desktop.Views.Pages;
 using Microsoft.Extensions.DependencyInjection;
+using OmniWeigh.Contracts;
 
 namespace OmniWeigh.Desktop.Views
 {
@@ -14,19 +17,6 @@ namespace OmniWeigh.Desktop.Views
         public MainWindow()
         {
             InitializeComponent();
-            // DataContext is set by App DI bootstrap, but we can resolve ISessionContext to set the default page
-            var session = App.Current.Services.GetRequiredService<OmniWeigh.Core.Services.ISessionContext>();
-
-            if (session.IsSuperAdmin())
-            {
-                this.ContentRegion.Content = new UsersView();
-                // We'd ideally set SelectedMenu = "Utilisateurs" on the VM, but the VM is set after constructor in App.xaml.cs.
-            }
-            else
-            {
-                this.ContentRegion.Content = new AccueilView();
-            }
-
             WeakReferenceMessenger.Default.RegisterAll(this);
         }
 
@@ -34,96 +24,37 @@ namespace OmniWeigh.Desktop.Views
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                StartWeighingSessionWorkflow();
+                var vm = this.DataContext as OmniWeigh.Desktop.ViewModels.MainViewModel;
+                if (vm != null)
+                {
+                    var priseDePoidsItem = vm.NavigationItems.FirstOrDefault(n => n.Title.Contains("Prise de poids"));
+                    if (priseDePoidsItem != null)
+                    {
+                        StartWeighingSessionWorkflow(vm, priseDePoidsItem);
+                    }
+                }
             });
         }
 
-        private void BtnAccueil_Click(object sender, RoutedEventArgs e)
-        {
-            this.ContentRegion.Content = new AccueilView();
-        }
-
-        private void BtnPrisePoids_Click(object sender, RoutedEventArgs e)
-        {
-            StartWeighingSessionWorkflow();
-        }
-
-        private void StartWeighingSessionWorkflow()
+        private void StartWeighingSessionWorkflow(OmniWeigh.Desktop.ViewModels.MainViewModel vm, NavigationItem priseDePoidsItem)
         {
             var dialog = new Views.Dialogs.PreSessionWarningDialog();
             dialog.Owner = this;
 
             if (dialog.ShowDialog() == true && dialog.SessionStarted)
             {
-                this.ContentRegion.Content = new PriseDePoidsView();
-                
-                // Update Sidebar visually
-                var vm = this.DataContext as OmniWeigh.Desktop.ViewModels.WeighingViewModel;
-                if (vm != null)
-                {
-                    vm.SelectedMenu = "PriseDePoids";
-                }
+                vm.CurrentView = new PriseDePoidsView();
+                vm.SelectedMenuItem = priseDePoidsItem;
             }
             else
             {
-                // Revert visual selection if canceled (since standard command logic might have selected it)
-                var vm = this.DataContext as OmniWeigh.Desktop.ViewModels.WeighingViewModel;
-                if (vm != null)
+                var accueilItem = vm.NavigationItems.FirstOrDefault(n => n.Title.Contains("Accueil"));
+                if (accueilItem != null)
                 {
-                    vm.SelectedMenu = "Accueil"; // Back to home
+                    vm.CurrentView = new AccueilView();
+                    vm.SelectedMenuItem = accueilItem;
                 }
-                this.ContentRegion.Content = new AccueilView();
             }
-        }
-
-        private void BtnHistorique_Click(object sender, RoutedEventArgs e)
-        {
-            this.ContentRegion.Content = new HistoriqueView();
-        }
-
-        private void BtnClients_Click(object sender, RoutedEventArgs e)
-        {
-            this.ContentRegion.Content = new ClientsView();
-        }
-
-        private void BtnVehicules_Click(object sender, RoutedEventArgs e)
-        {
-            this.ContentRegion.Content = new VehiculesView();
-        }
-        
-        private void BtnProduits_Click(object sender, RoutedEventArgs e)
-        {
-            this.ContentRegion.Content = new ProduitsView();
-        }
-
-        private void BtnRapports_Click(object sender, RoutedEventArgs e)
-        {
-            this.ContentRegion.Content = new RapportsView();
-        }
-
-        private void BtnParametres_Click(object sender, RoutedEventArgs e)
-        {
-            this.ContentRegion.Content = new ParametresView();
-        }
-
-        private void BtnUtilisateurs_Click(object sender, RoutedEventArgs e)
-        {
-            ContentRegion.Content = new Pages.UsersView();
-        }
-        
-        private void BtnJournal_Click(object sender, RoutedEventArgs e)
-        {
-            ContentRegion.Content = new Pages.AuditLogView();
-        }
-
-        private void BtnLogout_Click(object sender, RoutedEventArgs e)
-        {
-            var sessionContext = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<OmniWeigh.Core.Services.ISessionContext>(App.Current.Services);
-            sessionContext.Clear();
-
-            Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            this.Close(); // Close main window before showing login window
-            App.Current.StartApplicationFlow();
         }
     }
 

@@ -7,8 +7,8 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using OmniWeigh.Core.Drivers;
 using OmniWeigh.Core.Services;
+using OmniWeigh.Contracts.Hardware;
 using OmniWeigh.Core.Services.DTOs;
 using OmniWeigh.Desktop.Messages;
 using System.Windows.Threading;
@@ -28,13 +28,13 @@ namespace OmniWeigh.Desktop.ViewModels
         public AccueilViewModel(
             IAnalyticsService analyticsService,
             IWeighingHistoryQueryService historyQueryService,
-            IBalanceDriver balanceDriver,
+            IScaleDriverFactory driverFactory,
             IHardwareStateProvider hardwareState,
             ISessionContext sessionContext)
         {
             _analyticsService = analyticsService;
             _historyQueryService = historyQueryService;
-            _balanceDriver = balanceDriver;
+            _balanceDriver = driverFactory.CreateCurrentDriver();
             _hardwareState = hardwareState;
             _sessionContext = sessionContext;
 

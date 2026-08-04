@@ -1,4 +1,4 @@
-namespace OmniWeigh.Core.Services
+namespace OmniWeigh.Contracts.Hardware
 {
     public enum DeviceStatus
     {

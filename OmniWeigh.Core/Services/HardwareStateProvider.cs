@@ -1,4 +1,5 @@
 using System;
+using OmniWeigh.Contracts.Hardware;
 
 namespace OmniWeigh.Core.Services
 {

@@ -1,9 +1,9 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using OmniWeigh.Core.Drivers;
+using OmniWeigh.Contracts.Hardware;
 
-namespace OmniWeigh.Core.Drivers
+namespace OmniWeigh.Driver.Mock
 {
     // A deterministic, async-friendly mock driver using PeriodicTimer and CancellationToken
     public sealed class MockBalanceDriver : IBalanceDriver, IAsyncDisposable
@@ -16,8 +16,9 @@ namespace OmniWeigh.Core.Drivers
         private double _targetWeight = 0.0;
         private double _currentWeight = 0.0;
 
-        public string BrandName => "TCS";
-        public string ModelName => "BS23511";
+        public string DriverId => "Mock";
+        public string BrandName => "OmniWeigh Virtual";
+        public string ModelName => "Mock Balance";
         public bool IsConnected { get; private set; }
 
         public event EventHandler<double>? WeightReceived;
@@ -36,7 +37,7 @@ namespace OmniWeigh.Core.Drivers
             return Task.CompletedTask;
         }
 
-        public Task ConnectedAsync(OmniWeigh.Core.Models.HardwareProfile profile)
+        public Task ConnectedAsync(HardwareProfile profile)
         {
             return ConnectedAsync(profile.ComPort, profile.BaudRate);
         }
@@ -58,8 +59,32 @@ namespace OmniWeigh.Core.Drivers
 
         private async Task LoopAsync(CancellationToken ct)
         {
-            // Simulation loop disconnected based on user request.
-            await Task.CompletedTask;
+            try
+            {
+                using var timer = new PeriodicTimer(_period);
+                while (await timer.WaitForNextTickAsync(ct))
+                {
+                    if (IsConnected)
+                    {
+                        // Simulate weight fluctuations
+                        double fluctuation = (_random.NextDouble() - 0.5) * 0.1; // +/- 0.05
+                        _currentWeight += fluctuation;
+                        
+                        // Tend towards target weight
+                        if (_currentWeight < _targetWeight) _currentWeight += 0.5;
+                        if (_currentWeight > _targetWeight) _currentWeight -= 0.5;
+                        
+                        if (_currentWeight < 0) _currentWeight = 0;
+
+                        var rounded = Math.Round(_currentWeight, 2);
+                        bool isStable = Math.Abs(_currentWeight - _targetWeight) < 0.1;
+                        
+                        WeightReceived?.Invoke(this, rounded);
+                        WeightReadingReceived?.Invoke(this, new WeightReading(rounded, "kg", isStable, rounded.ToString()));
+                    }
+                }
+            }
+            catch (OperationCanceledException) { }
         }
 
         public void Dispose()
