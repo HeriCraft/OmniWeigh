@@ -33,7 +33,7 @@
             </StackPanel>
 
             <!-- Right: Primary Action Card -->
-            <Button Grid.Column="1" Command="{Binding NewWeighingSessionCommand}" Background="{DynamicResource AccentInfoBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0" Padding="40,25" Cursor="Hand" VerticalAlignment="Center">
+            <Button Grid.Column="1" Command="{Binding NewWeighingSessionCommand}" Background="{DynamicResource AccentInfoBrush}" Foreground="White" BorderThickness="0" Padding="40,25" Cursor="Hand" VerticalAlignment="Center">
                 <Button.Resources>
                     <Style TargetType="Border">
                         <Setter Property="CornerRadius" Value="12"/>

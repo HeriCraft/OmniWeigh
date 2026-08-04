@@ -31,7 +31,7 @@
                         <!-- placeholder for future search -->
                     </StackPanel>
 
-                    <Button Grid.Column="1" Content="Nouveau véhicule" Width="140" Height="32" HorizontalAlignment="Right" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" Command="{Binding OpenNewVehicleCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" />
+                    <Button Grid.Column="1" Content="Nouveau véhicule" Width="140" Height="32" HorizontalAlignment="Right" Background="{DynamicResource SaveButtonBrush}" Foreground="White" FontWeight="SemiBold" Command="{Binding OpenNewVehicleCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" />
                 </Grid>
 
                 <DataGrid Grid.Row="2"

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OmniWeigh.Driver.Mock")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9003bc684f29df6eca249b00da3bc26cfaacfca2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+453aaf5bedf8d3dce9ccee397524cd165fa3b83b")]
 [assembly: System.Reflection.AssemblyProductAttribute("OmniWeigh.Driver.Mock")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OmniWeigh.Driver.Mock")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

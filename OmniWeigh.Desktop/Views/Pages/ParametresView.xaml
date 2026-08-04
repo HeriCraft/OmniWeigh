@@ -95,7 +95,7 @@
                     <TextBlock Text="Paramètres du Système" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
                 
-                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding SaveCommand}" Background="{DynamicResource SaveButtonBrush}" Foreground="{DynamicResource PrimaryTextBrush}" Height="36" Padding="20,0" BorderThickness="0" Cursor="Hand">
+                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding SaveCommand}" Background="{DynamicResource SaveButtonBrush}" Foreground="White" Height="36" Padding="20,0" BorderThickness="0" Cursor="Hand">
                     <Button.Content>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0" VerticalAlignment="Center"/>
