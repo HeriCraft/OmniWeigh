@@ -28,15 +28,19 @@ namespace OmniWeigh.Desktop
 
             var services = new ServiceCollection();
             
-            var moduleManager = new OmniWeigh.Core.Extensibility.ModuleManager();
-            services.AddSingleton(moduleManager);
-            moduleManager.DiscoverAndRegisterModules(services);
+            // Discover and register modules in an isolated AssemblyLoadContext
+            string modulesPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Modules");
+            OmniWeigh.Core.Extensibility.ModuleBootstrapper.DiscoverAndRegisterModules(services, modulesPath);
             
             ConfigureServices(services);
 
             _serviceProvider = services.BuildServiceProvider();
 
+            // Ensure DB is created/seeded before syncing modules
             SeedDatabaseIfRequired(_serviceProvider);
+
+            // Sync discovered modules to database and Audit Log
+            OmniWeigh.Core.Extensibility.ModuleBootstrapper.SyncWithDatabase(_serviceProvider);
 
             // Initialize configuration before setting theme
             var configRegistry = _serviceProvider.GetRequiredService<IConfigurationRegistry>();
@@ -101,6 +105,26 @@ namespace OmniWeigh.Desktop
                     
                     // Always ensure database is created with the latest schema (bypassing Migrations for now)
                     dbContext.Database.EnsureCreated();
+
+                    // For existing databases, EnsureCreated doesn't run schema updates. Ensure our new tables exist:
+                    dbContext.Database.ExecuteSqlRaw(@"
+                        CREATE TABLE IF NOT EXISTS ""InstalledModules"" (
+                            ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_InstalledModules"" PRIMARY KEY AUTOINCREMENT,
+                            ""ModuleKey"" TEXT NOT NULL,
+                            ""AssemblyName"" TEXT NOT NULL,
+                            ""Version"" TEXT NOT NULL,
+                            ""AssemblyPath"" TEXT NOT NULL,
+                            ""IsEnabled"" INTEGER NOT NULL,
+                            ""InstalledBy"" TEXT NOT NULL,
+                            ""InstalledAt"" TEXT NOT NULL
+                        );
+                        CREATE UNIQUE INDEX IF NOT EXISTS ""IX_InstalledModules_ModuleKey"" ON ""InstalledModules"" (""ModuleKey"");
+
+                        CREATE TABLE IF NOT EXISTS ""ModuleStates"" (
+                            ""ModuleId"" TEXT NOT NULL CONSTRAINT ""PK_ModuleStates"" PRIMARY KEY,
+                            ""IsEnabled"" INTEGER NOT NULL
+                        );
+                    ");
 
                     // Seed SIMEX User if not exists
                     if (!dbContext.Users.Any(u => u.Username == "SIMEX"))

@@ -37,7 +37,7 @@ namespace OmniWeigh.Desktop.ViewModels
 
     public partial class ModulesViewModel : ObservableObject
     {
-        private readonly ModuleManager _moduleManager;
+        private readonly LoadedModulesProvider _modulesProvider;
         private readonly OmniWeigh.Core.Services.ISessionContext _sessionContext;
         
         [ObservableProperty]
@@ -48,9 +48,9 @@ namespace OmniWeigh.Desktop.ViewModels
         public ICommand ToggleModuleCommand { get; }
         public ICommand InstallModuleCommand { get; }
 
-        public ModulesViewModel(ModuleManager moduleManager, OmniWeigh.Core.Services.ISessionContext sessionContext)
+        public ModulesViewModel(LoadedModulesProvider modulesProvider, OmniWeigh.Core.Services.ISessionContext sessionContext)
         {
-            _moduleManager = moduleManager;
+            _modulesProvider = modulesProvider;
             _sessionContext = sessionContext;
             ToggleModuleCommand = new RelayCommand<ModuleItemViewModel>(OnToggleModule);
             InstallModuleCommand = new RelayCommand(_ => OnInstallModule());
@@ -63,20 +63,18 @@ namespace OmniWeigh.Desktop.ViewModels
             Modules.Clear();
             
             using var dbContext = new OmniDbContext();
-            var states = dbContext.ModuleStates.ToList();
+            var installedModules = dbContext.InstalledModules.ToList();
             
-            // Note: In a real system, you might also scan the directory again to find installed but unloaded modules.
-            // For now, we list whatever states are in DB, plus any active ones.
-            foreach (var state in states)
+            foreach (var installed in installedModules)
             {
-                var loadedModule = _moduleManager.ActiveModules.FirstOrDefault(m => m.ModuleId == state.ModuleId);
+                var loadedModule = _modulesProvider.Modules.FirstOrDefault(m => m.ModuleKey == installed.ModuleKey);
                 Modules.Add(new ModuleItemViewModel
                 {
-                    ModuleId = state.ModuleId,
-                    Name = loadedModule?.Name ?? state.ModuleId,
-                    Version = loadedModule?.Version ?? "N/A",
+                    ModuleId = installed.ModuleKey,
+                    Name = loadedModule?.DisplayName ?? installed.AssemblyName,
+                    Version = loadedModule?.Version ?? installed.Version,
                     Description = loadedModule?.Description ?? "Module (état enregistré en base)",
-                    IsEnabled = state.IsEnabled,
+                    IsEnabled = installed.IsEnabled,
                     IsLoaded = loadedModule != null
                 });
             }
@@ -87,7 +85,7 @@ namespace OmniWeigh.Desktop.ViewModels
             if (moduleItem == null) return;
             
             using var dbContext = new OmniDbContext();
-            var state = dbContext.ModuleStates.FirstOrDefault(m => m.ModuleId == moduleItem.ModuleId);
+            var state = dbContext.InstalledModules.FirstOrDefault(m => m.ModuleKey == moduleItem.ModuleId);
             
             if (state != null)
             {

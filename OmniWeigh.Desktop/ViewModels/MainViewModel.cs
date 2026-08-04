@@ -9,13 +9,14 @@ using OmniWeigh.Contracts;
 using OmniWeigh.Core.Extensibility;
 using OmniWeigh.Core.Models;
 using OmniWeigh.Core.Services;
+using OmniWeigh.Sdk;
 using OmniWeigh.Desktop.Views.Pages;
 
 namespace OmniWeigh.Desktop.ViewModels
 {
     public partial class MainViewModel : ObservableObject, IRecipient<NavigationRebuildMessage>
     {
-        private readonly ModuleManager _moduleManager;
+        private readonly LoadedModulesProvider _modulesProvider;
         private readonly ISessionContext _sessionContext;
         private readonly IServiceProvider _serviceProvider;
 
@@ -34,12 +35,12 @@ namespace OmniWeigh.Desktop.ViewModels
         public WeighingViewModel WeighingVM { get; }
 
         public MainViewModel(
-            ModuleManager moduleManager, 
+            LoadedModulesProvider modulesProvider, 
             ISessionContext sessionContext, 
             IServiceProvider serviceProvider,
             WeighingViewModel weighingVM)
         {
-            _moduleManager = moduleManager;
+            _modulesProvider = modulesProvider;
             _sessionContext = sessionContext;
             _serviceProvider = serviceProvider;
             WeighingVM = weighingVM;
@@ -78,15 +79,17 @@ namespace OmniWeigh.Desktop.ViewModels
             };
 
             // Add dynamic external modules
-            foreach (var module in _moduleManager.ActiveModules)
+            foreach (var module in _modulesProvider.Modules)
             {
-                var moduleItems = module.GetNavigationItems();
-                if (moduleItems != null)
+                if (module is IModuleNavigation nav)
                 {
-                    foreach (var item in moduleItems)
+                    items.Add(new NavigationItem
                     {
-                        items.Add(item);
-                    }
+                        Title = $"{nav.MenuIcon}   {nav.MenuTitle}",
+                        Order = nav.MenuOrder,
+                        TargetViewType = nav.ViewType,
+                        RequiredFeatureCode = nav.RequiredPermissionCode
+                    });
                 }
             }
 

@@ -1,36 +1,36 @@
 using System;
-using System.Collections.Generic;
 using Microsoft.Extensions.DependencyInjection;
-using OmniWeigh.Contracts;
+using OmniWeigh.Sdk;
 
 namespace OmniWeigh.TestPlugin
 {
-    public class TestModule : IModule
+    public class TestModule : IModule, IModuleNavigation
     {
-        public string ModuleId => "OmniWeigh.TestPlugin";
-        public string Name => "Module de Test";
+        public string ModuleKey => "OmniWeigh.TestPlugin";
+        public string DisplayName => "Module de Test";
         public string Version => "1.0.0";
         public string Description => "Un module de test pour valider l'architecture de plugin (dynamiquement chargé).";
 
-        public void RegisterServices(IServiceCollection services)
+        public void Initialize(IServiceCollection services)
         {
             services.AddTransient<TestViewModel>();
             services.AddTransient<TestView>();
         }
 
-        public IEnumerable<NavigationItem> GetNavigationItems()
+        public void OnEnable()
         {
-            return new List<NavigationItem>
-            {
-                new NavigationItem
-                {
-                    Title = "🧪   Test Plugin",
-                    Order = 900,
-                    TargetViewType = typeof(TestView),
-                    RequiredRole = "ADMIN"
-                }
-            };
         }
+
+        public void OnDisable()
+        {
+        }
+
+        public string MenuTitle => "Test Plugin";
+        public string MenuIcon => "\uE9F9"; // Document icon or something
+        public int MenuOrder => 900;
+        public Type ViewType => typeof(TestView);
+        public Type? ViewModelType => typeof(TestViewModel);
+        public string? RequiredPermissionCode => null;
     }
 
     public class TestViewModel

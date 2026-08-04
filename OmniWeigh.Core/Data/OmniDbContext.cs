@@ -19,6 +19,7 @@ namespace OmniWeigh.Core.Data
         public DbSet<Permission> Permissions { get; set; }
         public DbSet<UserPermission> UserPermissions { get; set; }
         public DbSet<ModuleState> ModuleStates { get; set; }
+        public DbSet<InstalledModule> InstalledModules { get; set; }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             // On isole la base de données dans le dossier LocalApplicationData de la machine
@@ -124,6 +125,13 @@ namespace OmniWeigh.Core.Data
             {
                 entity.HasIndex(p => p.ReferenceCode);
                 entity.HasIndex(p => p.Name);
+            });
+
+            // Configuration de InstalledModule
+            modelBuilder.Entity<InstalledModule>(entity =>
+            {
+                entity.HasIndex(im => im.ModuleKey).IsUnique();
+                entity.Property(im => im.ModuleKey).IsRequired().HasMaxLength(100);
             });
         }
     }

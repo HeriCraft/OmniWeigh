@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\OmniWeigh.Contracts\OmniWeigh.Contracts.csproj" />
+    <ProjectReference Include="..\OmniWeigh.Sdk\OmniWeigh.Sdk.csproj" />
   </ItemGroup>
 
 </Project>

@@ -4,6 +4,9 @@
     <ProjectReference Include="..\OmniWeigh.Contracts\OmniWeigh.Contracts.csproj">
       <Private>false</Private>
     </ProjectReference>
+    <ProjectReference Include="..\OmniWeigh.Sdk\OmniWeigh.Sdk.csproj">
+      <Private>false</Private>
+    </ProjectReference>
   </ItemGroup>
 
   <ItemGroup>
@@ -19,7 +22,8 @@
   </PropertyGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="xcopy /Y /D &quot;$(TargetDir)*.dll&quot; &quot;$(SolutionDir)OmniWeigh.Desktop\bin\$(Configuration)\net10.0-windows\Modules\&quot;&#xD;&#xA;xcopy /Y /D &quot;$(TargetDir)*.deps.json&quot; &quot;$(SolutionDir)OmniWeigh.Desktop\bin\$(Configuration)\net10.0-windows\Modules\&quot;" />
+    <MakeDir Directories="$(SolutionDir)OmniWeigh.Desktop\bin\$(Configuration)\net10.0-windows\Modules\" />
+    <Copy SourceFiles="$(TargetDir)$(TargetFileName)" DestinationFolder="$(SolutionDir)OmniWeigh.Desktop\bin\$(Configuration)\net10.0-windows\Modules\" />
   </Target>
 
 </Project>

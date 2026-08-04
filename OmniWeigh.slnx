@@ -4,5 +4,6 @@
   <Project Path="OmniWeigh.Desktop/OmniWeigh.Desktop.csproj" />
   <Project Path="OmniWeigh.Driver.GenericAscii/OmniWeigh.Driver.GenericAscii.csproj" />
   <Project Path="OmniWeigh.Driver.Mock/OmniWeigh.Driver.Mock.csproj" />
+  <Project Path="OmniWeigh.Sdk/OmniWeigh.Sdk.csproj" />
   <Project Path="OmniWeigh.TestPlugin/OmniWeigh.TestPlugin.csproj" />
 </Solution>
